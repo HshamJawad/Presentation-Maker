@@ -15,6 +15,9 @@ Compare the Vite application with `reference/original-v112.html`.
 - [ ] Existing `window.SIYBContent` API remains available
 - [ ] Add, duplicate, reorder, paste, and delete slides
 - [ ] Slide IDs remain stable through reorder and reload
+- [ ] New and duplicated slides receive unique sequential `slide-N` IDs
+- [ ] Invalid ID alignment is repaired without changing slide content
+- [ ] Reset All restores the original `slide-1` through `slide-39` identities
 - [ ] Undo and redo restore slide content and structure
 - [ ] History limit remains 40 snapshots
 - [ ] Undo and redo work after add, delete, reorder, content edits, tables, images, and flowchart changes
