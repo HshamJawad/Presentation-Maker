@@ -10,6 +10,12 @@ Compare the Vite application with `reference/original-v112.html`.
 - [ ] TOC controller loads before app.js and exposes PresentationTOC.create
 - [ ] Editor zoom controller loads before app.js and exposes PresentationEditorZoom.create
 - [ ] Edit-mode controller loads before app.js and exposes PresentationEditMode.create
+- [ ] Floating-tools controller loads before app.js and exposes PresentationFloatingTools.create
+- [ ] Floating sequence and element toolbars move into the shared body portal in edit mode
+- [ ] Floating toolbars stay anchored above their elements and clipped to the visible stage viewport
+- [ ] Floating toolbars hide when the TOC opens or their anchor leaves the visible stage
+- [ ] Scroll, resize, visual viewport, and fullscreen changes reposition floating toolbars
+- [ ] Floating toolbar buttons remain interactive and their original event handlers survive portal movement
 - [ ] Edit/presentation mode buttons toggle the original body classes and toolbar visibility
 - [ ] Entering edit mode restores final numeric counter values and cancels pending sequence timers
 - [ ] Exiting edit mode closes the TOC and restores presentation-mode controls
