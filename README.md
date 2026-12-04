@@ -1,9 +1,11 @@
-# Presentation Maker — Vite baseline
+# Presentation Maker — gradual migration
 
 ## Current migration stage
 
-Stage 1 only: the original single-file application has been transferred into a Vite project.
-The original application JavaScript and CSS are kept intact; this is not yet the modular refactor.
+- **Stage 1:** Transfer the original single-file application into a Vite project, preserve the original reference, and configure GitHub Pages deployment.
+- **Stage 2:** Introduce an isolated browser-storage adapter while keeping the legacy application as a classic script.
+
+This remains a gradual migration. The presentation/editor logic has not been split into modules yet.
 
 ## Requirements
 
@@ -24,7 +26,7 @@ npm run build
 npm run preview
 ```
 
-The Vite `base: "./"` setting is intended to support GitHub Pages project-site paths.
+Vite uses `base: "./"` for GitHub Pages project-site paths. The GitHub Actions workflow builds the app and deploys the `dist` directory.
 
 ## Fonts
 
@@ -32,20 +34,20 @@ Local Cairo Regular files are stored in `src/font/`:
 - `Cairo-Regular.woff2` (preferred)
 - `Cairo-Regular.ttf` (fallback)
 
-Both uploaded files identify as the Cairo Regular face (weight 400). The CSS uses the local font and no longer requests Cairo from Google Fonts.
+Both supplied files identify as Cairo Regular (weight 400).
 
 ## Protected reference
 
-`reference/original-v112.html` is an untouched copy of the uploaded v112 source for comparison.
-Do not edit it during migration.
+`reference/original-v112.html` is an untouched copy of the uploaded v112 source. Do not edit it during migration.
 
 ## Compatibility safeguards
 
 - Existing `window.SIYBContent` API is retained.
-- Existing localStorage keys and serialized data formats are retained.
-- Existing JavaScript logic is not split into modules yet.
-- Flowchart, drag, undo/redo, backup, and editor logic are unchanged at this stage.
+- Existing localStorage keys and serialized payloads are retained.
+- `public/js/storage.js` wraps browser storage access; it does not rename keys or transform stored data.
+- `public/js/app.js` remains a classic script to preserve legacy global behavior and avoid module-scope collisions.
+- Flowchart, drag, undo/redo, backup, and editor logic remain in the legacy application file for now.
 
 ## Next stage
 
-Run the baseline and compare it with the original before moving data, state, storage, editor, and flowchart code into separate modules.
+After regression checks, identify and isolate the slide data/state boundary before moving editor and flowchart features. Each extraction must preserve existing behavior and storage compatibility.
