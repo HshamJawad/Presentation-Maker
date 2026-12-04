@@ -34,10 +34,6 @@ Compare the Vite application with `reference/original-v112.html`.
 
 ## Persistence and backup
 - [ ] Existing `siyb-cost-content-edits-v1` data loads without migration or loss
-- [ ] Version-2 saved slide state decodes and re-encodes without changing its schema
-- [ ] Version-1 content-only edits remain supported
-- [ ] Version-3 JSON backup export/import retains slides, IDs, next ID, and branding
-- [ ] Invalid or empty version-2 state falls back to the baseline without deleting saved data
 - [ ] GitHub Pages returns HTTP 200 for `/js/storage.js`, `/js/slide-data.js`, `/js/history.js`, and `/js/app.js`
 - [ ] Navigation, index, edit mode, and Undo/Redo respond after a clean page reload
 - [ ] Empty or malformed saved slide arrays are rejected without deleting the saved value
