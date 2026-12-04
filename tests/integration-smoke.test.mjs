@@ -42,7 +42,8 @@ test("sidebar runtime script is valid JavaScript and loads after app.js", async 
   const sidebarIndex = html.indexOf('./js/sidebar.js');
   assert.notEqual(sidebarIndex, -1, "sidebar.js must be included in index.html");
   assert.ok(sidebarIndex > appIndex, "sidebar.js must load after app.js");
-  assert.doesNotThrow(() => new vm.Script(await read("js/sidebar.js")));
+  const sidebar = await read("js/sidebar.js");
+  assert.doesNotThrow(() => new vm.Script(sidebar));
 });
 
 test("protected original reference retains its expected Git blob hash", async () => {
