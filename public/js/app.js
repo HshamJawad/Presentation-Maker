@@ -21,11 +21,20 @@ let slides=cloneContent(originalSlides);
 let siybSlideClipboard=null;
 let slideIds=slides.map((_,i)=>`slide-${i+1}`);
 let nextSlideId=40;
-let undoStack=[],redoStack=[];
-const MAX_HISTORY=40;
 function snapshotStructure(){return {slides:cloneContent(slides),slideIds:[...slideIds],nextSlideId};}
-function rememberStructure(){undoStack.push(snapshotStructure());if(undoStack.length>MAX_HISTORY)undoStack.shift();redoStack=[];}
-function restoreStructure(state){slides=cloneContent(state.slides);slideIds=[...state.slideIds];nextSlideId=state.nextSlideId;persistContentEdits();refreshAllTiles();draw();}
+const structureHistory=window.PresentationHistory.create({
+ limit:40,
+ capture:snapshotStructure,
+ restore:state=>{
+  slides=cloneContent(state.slides);
+  slideIds=[...state.slideIds];
+  nextSlideId=state.nextSlideId;
+  persistContentEdits();
+  refreshAllTiles();
+  draw();
+ }
+});
+function rememberStructure(){structureHistory.remember();}
 function persistStructure(){try{window.PresentationStorage.setItem(CONTENT_STORE_KEY,JSON.stringify({version:2,slides,slideIds,nextSlideId}));return true;}catch(e){console.warn(e);return false;}}
 let contentEdits={};
 function contentFieldIsValid(original,key,value){
@@ -116,7 +125,7 @@ window.SIYBContent={
  version:2,slideCount:()=>slides.length,getSlide:index=>cloneContent(slides[index]),getOriginalSlide:index=>cloneContent(originalSlides[index]),getAllSlides:()=>cloneContent(slides),
  updateSlide:(index,patch)=>{if(!slides[index])throw new RangeError('رقم الشريحة غير صحيح.');const clean={};for(const [key,value] of Object.entries(patch)){if(!(key in slides[index]))throw new Error('حقل غير معروف');if(Array.isArray(slides[index][key])!==Array.isArray(value))throw new TypeError('نوع البيانات غير متوافق');clean[key]=cloneContent(value);}Object.assign(slides[index],clean);const saved=persistContentEdits();refreshSlideIndex(index);return {saved,slide:cloneContent(slides[index])};},
  resetSlide:index=>{if(index<0||index>=slides.length)throw new RangeError('رقم الشريحة غير صحيح.');rememberStructure();if(index<originalSlides.length)slides[index]=cloneContent(originalSlides[index]);else{slides.splice(index,1);slideIds.splice(index,1);idx=Math.min(index,slides.length-1);}persistContentEdits();refreshAllTiles();draw();return {saved:true};},
- resetAll:()=>{slides=cloneContent(originalSlides);slideIds=slides.map((_,i)=>`slide-${i+1}`);nextSlideId=40;try{window.PresentationStorage.removeItem(CONTENT_STORE_KEY);}catch(e){}undoStack=[];redoStack=[];draw();refreshAllTiles();return true;},
+ resetAll:()=>{slides=cloneContent(originalSlides);slideIds=slides.map((_,i)=>`slide-${i+1}`);nextSlideId=40;try{window.PresentationStorage.removeItem(CONTENT_STORE_KEY);}catch(e){}structureHistory.clear();draw();refreshAllTiles();return true;},
  exportJSON:()=>JSON.stringify({format:'SIYB-CONTENT-EDITS',version:3,slides,slideIds,nextSlideId,branding:siybBrandingSettings},null,2),
  importJSON:json=>{const data=typeof json==='string'?JSON.parse(json):json;if(!data||data.format!=='SIYB-CONTENT-EDITS'||!Array.isArray(data.slides)||!Array.isArray(data.slideIds)||data.slides.length!==data.slideIds.length||data.slides.length<1||data.slides.length>200)throw new Error('ملف التعديلات غير متوافق.');rememberStructure();slides=cloneContent(data.slides);slideIds=[...data.slideIds];nextSlideId=Number(data.nextSlideId)||40;const saved=persistContentEdits();if(data.branding&&typeof data.branding==='object'){siybBrandingSettings={...SIYB_DEFAULT_BRANDING,...data.branding};applySiybBranding(true);}draw();refreshAllTiles();return {saved,editedSlides:slides.length,brandingImported:!!data.branding};},
  addSlideAfter:index=>{rememberStructure();const fresh={sec:'قسم جديد',title:'شريحة جديدة',kind:'blank',extraCards:[],extraPoints:[],extraImages:[]};const id='slide-'+nextSlideId++;slides.splice(index+1,0,fresh);slideIds.splice(index+1,0,id);slideVisualMeta[id]={brand:null,stepFill:false,target:false};persistContentEdits();refreshAllTiles();idx=index+1;animatedSlides.clear();draw();return idx;},
@@ -219,8 +228,8 @@ window.SIYBContent={
  addImage:(index,dataUrl)=>{if(!slides[index]||typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/'))throw new Error('ملف الصورة غير صالح.');rememberStructure();if(!Array.isArray(slides[index].extraImages))slides[index].extraImages=[];slides[index].extraImages.push(dataUrl);persistContentEdits();draw();},
  deleteImage:(index,imageIndex)=>{if(!slides[index]?.extraImages?.[imageIndex])return;rememberStructure();slides[index].extraImages.splice(imageIndex,1);if(Array.isArray(slides[index].extraImageSizes))slides[index].extraImageSizes.splice(imageIndex,1);persistContentEdits();draw();},
  setImageSize:(index,imageIndex,size)=>{if(!slides[index]?.extraImages?.[imageIndex])return;const v=Math.max(40,Math.min(150,Math.round(Number(size)/5)*5));rememberStructure();if(!Array.isArray(slides[index].extraImageSizes))slides[index].extraImageSizes=[];slides[index].extraImageSizes[imageIndex]=v;persistContentEdits();draw();},
- undo:()=>{if(!undoStack.length)return false;redoStack.push(snapshotStructure());restoreStructure(undoStack.pop());return true;},
- redo:()=>{if(!redoStack.length)return false;undoStack.push(snapshotStructure());restoreStructure(redoStack.pop());animatedSlides.clear();draw();refreshAllTiles();return true;}
+ undo:()=>structureHistory.undo(),
+ redo:()=>{const restored=structureHistory.redo();if(restored){animatedSlides.clear();draw();refreshAllTiles();}return restored;}
 };
 function refreshAllTiles(){if(typeof renderTiles==='function')renderTiles();}
 let idx=0,qi=0;
