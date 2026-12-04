@@ -12,6 +12,8 @@ Compare the Vite application with `reference/original-v112.html`.
 - [ ] Edit-mode controller loads before app.js and exposes PresentationEditMode.create
 - [ ] Floating-tools controller loads before app.js and exposes PresentationFloatingTools.create
 - [ ] Flowchart-model controller loads before app.js and exposes PresentationFlowchartModel with palettes, createDefault, and clean
+- [ ] Flowchart SVG controller loads after the model and before app.js and exposes PresentationFlowchartSvg.create
+- [ ] Flowchart SVG renderer preserves preview/slide classes, node and edge selection attributes, labels, arrow markers, inline editing, and drag alignment guides
 - [ ] Floating sequence and element toolbars move into the shared body portal in edit mode
 - [ ] Floating toolbars stay anchored above their elements and clipped to the visible stage viewport
 - [ ] Floating toolbars hide when the TOC opens or their anchor leaves the visible stage
