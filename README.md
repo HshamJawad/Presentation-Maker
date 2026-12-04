@@ -9,6 +9,7 @@
 - **Stage 3C:** Extract slide-state validation and serialization into `public/js/slide-state.js`, preserving localStorage version 2 and backup version 3 formats.
 - **Stage 3D:** Centralize slide ID creation, allocation, alignment checks, and next-ID calculation in `public/js/slide-identity.js` while preserving the existing `slide-N` ID format.
 - **Stage 3E:** Extract aligned slide collection insertion, removal, duplication, and reordering into `public/js/slide-collection.js`; rendering, persistence, history, and visual metadata remain application responsibilities.
+- **Stage 4A:** Extract DOM slide-section construction into `public/js/slide-renderer.js`; navigation, active-slide state, editing, animation, and fit behavior remain in `app.js`.
 
 This is a gradual migration. Mutable slide state, rendering, editing, history, and flowchart logic remain in `public/js/app.js` until their boundaries can be extracted safely.
 
