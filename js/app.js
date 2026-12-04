@@ -471,38 +471,19 @@ document.getElementById('presentationModeBtn').addEventListener('click',()=>{set
 document.getElementById('orderSlidesBtn').addEventListener('click',()=>{toc.classList.add('open');renderTiles();});
 document.getElementById('inlineDone').addEventListener('click',()=>setInlineMode(false));
 document.getElementById('inlineReset').addEventListener('click',()=>{if(!confirm('استعادة المحتوى الأصلي لهذه الشريحة؟'))return;window.SIYBContent.resetSlide(idx);draw();setInlineMode(true);});
-/* Phase 3 — user-controlled backup, restore and transfer of content edits */
-const importFileInput=document.getElementById('inlineImportFile');
-function setTransferStatus(message,isError=false){showSiybToast(message,isError);}
-document.getElementById('inlineExport').addEventListener('click',()=>{
- try{
-  const payload=window.SIYBContent.exportJSON();
-  const blob=new Blob([payload],{type:'application/json;charset=utf-8'});
-  const url=URL.createObjectURL(blob);const link=document.createElement('a');
-  link.href=url;link.download='SIYB_Content_Edits_'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  setTransferStatus('✓ تم تصدير نسخة التعديلات');
- }catch(error){console.error(error);setTransferStatus('تعذر تصدير التعديلات',true);}
+/* Phase 4H — transfer and backup controller (legacy API retained) */
+window.PresentationTransferController.create({
+ contentApi:window.SIYBContent,
+ getSlideIndex:()=>idx,
+ isInlineEditing:()=>inlineEditing,
+ setInlineMode:value=>setInlineMode(value),
+ goToSlide:index=>go(index),
+ showStatus:(message,isError=false)=>showSiybToast(message,isError),
+ confirmAction:message=>confirm(message),
+ alertAction:message=>alert(message),
+ documentRef:document,
+ windowRef:window
 });
-document.getElementById('inlineImport').addEventListener('click',()=>importFileInput.click());
-importFileInput.addEventListener('change',async()=>{
- const file=importFileInput.files&&importFileInput.files[0];if(!file)return;
- try{
-  const text=await file.text();
-  const data=JSON.parse(text);
-  if(!confirm('سيؤدي الاستيراد إلى استبدال التعديلات الحالية بالتعديلات الموجودة في الملف. هل تريد المتابعة؟'))return;
-  const result=window.SIYBContent.importJSON(data);
-  setTransferStatus(result.saved?'✓ تم استيراد التعديلات وحفظها ('+result.editedSlides+' شرائح)':'تم الاستيراد لكن تعذر الحفظ المحلي',!result.saved);
-  go(idx);if(inlineEditing)setInlineMode(true);
- }catch(error){console.error(error);setTransferStatus('ملف غير صالح أو غير متوافق: '+(error.message||'خطأ غير معروف'),true);alert('تعذر استيراد الملف. تأكد أنه ملف JSON صادر من محرر SIYB متوافق.');}
- finally{importFileInput.value='';}
-});
-document.getElementById('inlineResetAll').addEventListener('click',()=>{
- if(!confirm('تحذير: سيتم حذف جميع التعديلات المحلية وإعادة الشرائح الـ39 إلى المحتوى الأصلي. يفضّل تصدير نسخة احتياطية أولاً. هل تريد المتابعة؟'))return;
- window.SIYBContent.resetAll();setTransferStatus('✓ تمت استعادة جميع الشرائح إلى الأصل');
- if(inlineEditing)setInlineMode(true);
-});
-
 stage.addEventListener('click',e=>{
  if(!inlineEditing)return;
  const target=e.target.closest('[data-edit-path]');
