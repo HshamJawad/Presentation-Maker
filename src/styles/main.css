@@ -2750,3 +2750,7 @@ body.pm-sidebar-collapsed .pm-project-list{overflow:visible}
 body.pm-sidebar-collapsed .pm-help-link{justify-content:center;padding:7px 0}
 body.pm-sidebar-collapsed .pm-help-link strong{display:none}
 body.pm-sidebar-collapsed .pm-help-link>span{width:34px;height:30px}
+
+/* Keep the help shortcut reachable while the sidebar is collapsed. */
+body.pm-sidebar-collapsed .pm-sidebar-footer{display:block;padding:8px 0 0;border-top:0}
+body.pm-sidebar-collapsed .pm-sidebar-footnote{display:none}
