@@ -2793,3 +2793,42 @@ body.pm-sidebar-collapsed .pm-sidebar-footnote{display:none}
 #pmSidebar :focus-visible,#pmSidebarOverlay:focus-visible,#pmHamburger:focus-visible{
   outline:3px solid #32addb;outline-offset:2px
 }
+
+
+/* Phase 4 follow-up — keep the sidebar, header, and management bar in one layout grid. */
+:root{--pm-sidebar-width:272px}
+#pmSidebar{width:var(--pm-sidebar-width)!important}
+#app>header,#stage,#app>footer,#toc{right:var(--pm-sidebar-width)!important}
+body.pm-sidebar-collapsed{--pm-sidebar-width:68px}
+.inline-editor-bar{
+  z-index:20!important;
+  right:calc(var(--pm-sidebar-width,272px) + 12px)!important;
+  left:12px!important;
+  max-width:calc(100vw - var(--pm-sidebar-width,272px) - 24px)!important;
+}
+body.edit-mode #fullBtn{display:inline-flex!important;flex:0 0 auto;white-space:nowrap}
+#app>header{min-width:0;overflow:hidden}
+#section{min-width:0;flex:1 1 auto}
+#brand{flex:0 1 auto}
+@media (min-width:761px) and (max-width:1024px){
+  :root{--pm-sidebar-width:240px}
+  #app>header{gap:7px;padding-inline:10px}
+  #brand{min-width:0}
+  #section{display:none}
+  #app>header .top{padding:7px 9px;font-size:11px}
+}
+@media (min-width:1025px) and (max-width:1250px){
+  #section{display:none}
+  #app>header{gap:8px;padding-inline:12px}
+}
+@media (max-width:760px){
+  :root{--pm-sidebar-width:0px}
+  body.pm-sidebar-collapsed{--pm-sidebar-width:0px}
+  #pmSidebar{width:min(300px,86vw)!important}
+  #app>header,#stage,#app>footer,#toc{right:0!important}
+  .inline-editor-bar{
+    right:12px!important;left:12px!important;
+    max-width:calc(100vw - 24px)!important;
+  }
+  body.edit-mode #fullBtn{display:inline-flex!important}
+}
