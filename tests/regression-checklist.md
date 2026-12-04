@@ -1,5 +1,16 @@
 # Regression checklist
 
+## Automated integration checks (`npm test`)
+- [ ] Runtime dependencies load before `app.js` in the expected order
+- [ ] Source and public copies of runtime scripts are byte-identical
+- [ ] The protected original reference retains its expected Git blob hash
+- [ ] Baseline slides, identity, collection, and history contracts pass
+- [ ] Version-2 state and version-3 backup formats remain stable
+- [ ] Navigation validates destinations and invokes lifecycle callbacks
+- [ ] Flowchart normalization and SVG rendering contracts pass
+- [ ] Calculation engine arithmetic and public API remain stable
+
+
 Compare the Vite application with `reference/original-v112.html`.
 
 ## Core presentation
