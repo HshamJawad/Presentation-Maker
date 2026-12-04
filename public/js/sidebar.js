@@ -1,0 +1,20 @@
+/* Phase 1 — collapsible application sidebar. */
+(function(){
+"use strict";
+const KEY="presentation-maker-sidebar-collapsed-v1",app=document.getElementById("app"),header=document.querySelector("#app > header");
+if(!app||!header||document.getElementById("pmSidebar"))return;
+const sidebar=document.createElement("aside");sidebar.id="pmSidebar";sidebar.setAttribute("aria-label","القائمة الرئيسية");
+sidebar.innerHTML=`<div class="pm-sidebar-head"><div class="pm-sidebar-brand"><span class="pm-brand-mark">P</span><div class="pm-brand-copy"><strong>Presentation Maker</strong><small>مساحة العمل</small></div></div><button type="button" class="pm-collapse" id="pmCollapse" aria-label="طي الشريط الجانبي" title="طي الشريط الجانبي">‹</button></div><div class="pm-sidebar-section"><div class="pm-section-title">مساحة العمل</div><button type="button" class="pm-side-link is-active" id="pmSlidesLink" title="الشرائح"><span class="pm-side-icon" aria-hidden="true">▤</span><span class="pm-side-label">الشرائح</span></button></div><div class="pm-projects"><div class="pm-projects-heading"><span class="pm-section-title">المشاريع</span></div><button type="button" class="pm-project-card is-current" id="pmCurrentProject" title="حساب التكاليف SYIB"><span class="pm-project-icon" aria-hidden="true">▧</span><span class="pm-project-copy"><strong>حساب التكاليف SYIB</strong><small><span id="pmSlideCount">—</span> شريحة</small></span><span class="pm-current-dot" aria-label="المشروع الحالي"></span></button></div><div class="pm-sidebar-spacer"></div><div class="pm-sidebar-footer"><div class="pm-sidebar-footnote">مشروع العرض الحالي</div></div>`;
+const overlay=document.createElement("button");overlay.type="button";overlay.id="pmSidebarOverlay";overlay.setAttribute("aria-label","إغلاق القائمة");overlay.hidden=true;
+app.insertBefore(sidebar,header);app.appendChild(overlay);
+const hamburger=document.createElement("button");hamburger.type="button";hamburger.id="pmHamburger";hamburger.className="pm-hamburger";hamburger.setAttribute("aria-label","فتح القائمة الجانبية");hamburger.setAttribute("aria-expanded","true");hamburger.title="القائمة";hamburger.innerHTML="<span></span><span></span><span></span>";header.insertBefore(hamburger,header.firstChild);
+const mobile=()=>window.matchMedia("(max-width: 760px)").matches;let collapsed=false;try{collapsed=localStorage.getItem(KEY)==="1"}catch(_){}
+const closeMobile=()=>{sidebar.classList.remove("is-mobile-open");overlay.hidden=true;hamburger.setAttribute("aria-expanded","false")};
+const toggle=()=>{if(mobile()){const open=sidebar.classList.toggle("is-mobile-open");overlay.hidden=!open;hamburger.setAttribute("aria-expanded",String(open))}else{collapsed=!collapsed;document.body.classList.toggle("pm-sidebar-collapsed",collapsed);hamburger.setAttribute("aria-expanded",String(!collapsed));try{localStorage.setItem(KEY,collapsed?"1":"0")}catch(_){}}};
+document.body.classList.toggle("pm-sidebar-collapsed",collapsed);hamburger.addEventListener("click",toggle);document.getElementById("pmCollapse").addEventListener("click",toggle);overlay.addEventListener("click",closeMobile);
+const openToc=()=>{const toc=document.getElementById("toc");if(toc)toc.classList.add("open");closeMobile()};
+document.getElementById("pmSlidesLink").addEventListener("click",openToc);document.getElementById("pmCurrentProject").addEventListener("click",openToc);
+window.addEventListener("resize",()=>{if(!mobile())closeMobile()});
+const updateCount=()=>{const count=window.SIYBContent&&typeof window.SIYBContent.slideCount==="function"?window.SIYBContent.slideCount():document.querySelectorAll("#tiles .tile").length;const el=document.getElementById("pmSlideCount");if(el)el.textContent=String(count||0)};
+updateCount();window.addEventListener("presentation:slides-changed",updateCount);window.PresentationSidebar=Object.freeze({refresh:updateCount,toggle});
+})();
