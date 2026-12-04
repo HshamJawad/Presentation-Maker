@@ -3,15 +3,22 @@
 Compare the Vite application with `reference/original-v112.html`.
 
 ## Core presentation
-- [ ] Initial load and all original slides render
+- [ ] Initial load and all 39 original slides render
+- [ ] Slide 1 cover title and final slide title match the baseline
 - [ ] Slide navigation and index
 - [ ] Branding and design settings render correctly
 - [ ] Responsive layout on desktop, tablet, and mobile
 
+## Data and state
+- [ ] `window.PresentationSlideData` is available before the app runtime
+- [ ] Baseline slide count remains 39 and order is unchanged
+- [ ] Existing `window.SIYBContent` API remains available
+- [ ] Add, duplicate, reorder, paste, and delete slides
+- [ ] Slide IDs remain stable through reorder and reload
+- [ ] Undo and redo restore slide content and structure
+
 ## Editing
 - [ ] Inline editing and automatic save
-- [ ] Add, duplicate, reorder, paste, and delete slides
-- [ ] Undo and redo
 - [ ] Cards, bullets, steps, and editable blocks
 - [ ] Tables: add/edit/delete rows and columns
 - [ ] Images: add, resize, delete, persistence
@@ -25,8 +32,7 @@ Compare the Vite application with `reference/original-v112.html`.
 ## Persistence and backup
 - [ ] Existing `siyb-cost-content-edits-v1` data loads without migration or loss
 - [ ] Slide edits and slide structure persist after reload
-- [ ] Branding settings persist after reload
-- [ ] Design settings persist after reload
+- [ ] Branding and design settings persist after reload
 - [ ] Export JSON and import JSON backup
 - [ ] Removing/resetting content still uses the existing storage key
 - [ ] Application remains usable if browser storage is unavailable or quota is exceeded
@@ -34,5 +40,5 @@ Compare the Vite application with `reference/original-v112.html`.
 ## Deployment
 - [ ] `npm run build` completes
 - [ ] GitHub Actions deployment succeeds
-- [ ] Published GitHub Pages site loads CSS, Cairo font, storage adapter, and app script
+- [ ] Published GitHub Pages site loads CSS, Cairo font, storage adapter, slide data, and app script
 - [ ] Production site passes the core presentation, editing, and persistence checks
