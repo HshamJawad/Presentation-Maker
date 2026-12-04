@@ -2940,3 +2940,54 @@ body.immersive-presentation #fullBtn{display:none!important}
   }
   #fullBtn::before{width:20px;height:20px}
 }
+
+
+/* Header action group: one centered, responsive cluster, independent of sidebar width. */
+#app>header{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;gap:12px!important;overflow:visible!important}
+#brand{grid-column:1;min-width:0!important;justify-self:start}
+#section{display:none!important}
+#headerActions{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;max-width:100%;direction:rtl}
+#headerActions>.top{flex:0 0 auto;white-space:nowrap}
+#editorZoomHost{grid-column:3;grid-row:1;justify-self:end;min-width:0;max-width:100%}
+#fullBtn.fullscreen-top{
+ position:relative!important;inset:auto!important;transform:none!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:44px!important;min-width:44px!important;height:42px!important;
+ padding:0!important;border-radius:11px!important;font-size:0!important;
+}
+#fullBtn.fullscreen-top::before{
+ content:"";display:block;width:20px;height:20px;
+ background:
+ linear-gradient(#fff,#fff) left top/8px 2px no-repeat,
+ linear-gradient(#fff,#fff) left top/2px 8px no-repeat,
+ linear-gradient(#fff,#fff) right top/8px 2px no-repeat,
+ linear-gradient(#fff,#fff) right top/2px 8px no-repeat,
+ linear-gradient(#fff,#fff) left bottom/8px 2px no-repeat,
+ linear-gradient(#fff,#fff) left bottom/2px 8px no-repeat,
+ linear-gradient(#fff,#fff) right bottom/8px 2px no-repeat,
+ linear-gradient(#fff,#fff) right bottom/2px 8px no-repeat;
+}
+#fullBtn.fullscreen-top::after{content:none!important}
+@media (min-width:761px) and (max-width:1100px){
+ #app>header{grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important}
+ #brand{grid-column:1}
+ #headerActions{grid-column:2}
+ #editorZoomHost{display:none!important}
+ #headerActions{gap:6px}
+ #headerActions>.top{padding:7px 9px!important;font-size:12px!important}
+}
+@media (max-width:760px){
+ #app>header{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-content:center!important;gap:6px!important;padding-inline:8px!important;min-height:94px!important}
+ #brand{display:none!important}
+ #headerActions{order:1;display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:6px!important;width:100%;max-width:100%;overflow:visible}
+ #headerActions>.top{min-height:36px!important;padding:6px 9px!important;font-size:clamp(10px,2.6vw,13px)!important}
+ #fullBtn.fullscreen-top{width:38px!important;min-width:38px!important;height:36px!important}
+ #editorZoomHost{display:none!important}
+ #stage{top:94px!important;inset-block-start:94px!important}
+}
+@media (max-width:380px){
+ #headerActions{gap:4px!important}
+ #headerActions>.top{padding-inline:6px!important;font-size:10px!important}
+ #fullBtn.fullscreen-top{width:34px!important;min-width:34px!important}
+}
+body.immersive-presentation #headerActions{display:none!important}
