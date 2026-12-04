@@ -31,6 +31,8 @@ Compare the Vite application with `reference/original-v112.html`.
 
 ## Persistence and backup
 - [ ] Existing `siyb-cost-content-edits-v1` data loads without migration or loss
+- [ ] Empty or malformed saved slide arrays are rejected without deleting the saved value
+- [ ] If saved slide state is empty, the original 39-slide baseline renders instead of a blank stage
 - [ ] Slide edits and slide structure persist after reload
 - [ ] Branding and design settings persist after reload
 - [ ] Export JSON and import JSON backup
