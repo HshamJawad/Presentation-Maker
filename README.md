@@ -7,6 +7,7 @@
 - **Stage 3A:** Extract the immutable 39-slide baseline dataset into `public/js/slide-data.js`, loaded before the legacy runtime.
 - **Stage 3B:** Extract undo/redo stack management into `public/js/history.js`; application slide state and snapshot contents remain owned by `app.js`.
 - **Stage 3C:** Extract slide-state validation and serialization into `public/js/slide-state.js`, preserving localStorage version 2 and backup version 3 formats.
+- **Stage 3D:** Centralize slide ID creation, allocation, alignment checks, and next-ID calculation in `public/js/slide-identity.js` while preserving the existing `slide-N` ID format.
 
 This is a gradual migration. Mutable slide state, rendering, editing, history, and flowchart logic remain in `public/js/app.js` until their boundaries can be extracted safely.
 
