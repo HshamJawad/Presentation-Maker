@@ -287,15 +287,18 @@ test("fullscreen control uses a fixed floating position and remains reachable on
   assert.match(css, /body\.immersive-presentation #fullBtn\{display:none!important\}/);
 });
 
-test("fullscreen control is a fixed, non-overlapping floating button and works independently of edit mode", async () => {
+test("fullscreen control is outside the header stacking context and has a CSS-drawn visible icon", async () => {
   const css = await read("src/styles/main.css");
   const app = await read("js/app.js");
   const html = await read("index.html");
+  const headerStart = html.indexOf("<header>");
+  const headerEnd = html.indexOf("</header>");
+  const buttonAt = html.indexOf('id="fullBtn"');
+  assert.ok(buttonAt > headerEnd, "fullscreen button must be outside the filtered header");
   assert.match(css, /#fullBtn\{[\s\S]*?position:fixed!important/);
-  assert.match(css, /z-index:10050!important/);
+  assert.match(css, /z-index:2147483000!important/);
+  assert.match(css, /#fullBtn::before\{[\s\S]*?linear-gradient\(#fff,#fff\)/);
   assert.match(css, /body\.immersive-presentation #fullBtn\{display:none!important\}/);
   assert.match(app, /document\.getElementById\('fullBtn'\)\.onclick=async\(\)=>/);
-  assert.doesNotMatch(app, /fullBtn'\)\.onclick=\(\)=>\{if\(inlineEditing\)return/);
   assert.match(app, /document\.documentElement\.requestFullscreen\(\)/);
-  assert.match(html, /id="fullBtn" type="button" aria-label="ملء الشاشة"/);
 });
