@@ -1,11 +1,12 @@
 # Presentation Maker — gradual migration
 
-## Current migration stage
+## Migration stages
 
 - **Stage 1:** Transfer the original single-file application into a Vite project, preserve the original reference, and configure GitHub Pages deployment.
 - **Stage 2:** Introduce an isolated browser-storage adapter while keeping the legacy application as a classic script.
+- **Stage 3A:** Extract the immutable 39-slide baseline dataset into `public/js/slide-data.js`, loaded before the legacy runtime.
 
-This remains a gradual migration. The presentation/editor logic has not been split into modules yet.
+This is a gradual migration. Mutable slide state, rendering, editing, history, and flowchart logic remain in `public/js/app.js` until their boundaries can be extracted safely.
 
 ## Requirements
 
@@ -44,10 +45,11 @@ Both supplied files identify as Cairo Regular (weight 400).
 
 - Existing `window.SIYBContent` API is retained.
 - Existing localStorage keys and serialized payloads are retained.
-- `public/js/storage.js` wraps browser storage access; it does not rename keys or transform stored data.
+- `public/js/storage.js` wraps browser storage access without renaming keys or transforming stored data.
+- `public/js/slide-data.js` provides the original 39-slide baseline through `window.PresentationSlideData`.
 - `public/js/app.js` remains a classic script to preserve legacy global behavior and avoid module-scope collisions.
-- Flowchart, drag, undo/redo, backup, and editor logic remain in the legacy application file for now.
+- Mutable slide state, rendering, flowchart, drag, undo/redo, backup, and editor logic remain in the legacy application file for now.
 
 ## Next stage
 
-After regression checks, identify and isolate the slide data/state boundary before moving editor and flowchart features. Each extraction must preserve existing behavior and storage compatibility.
+Extract the mutable slide-state boundary only after mapping every consumer and mutation path. Preserve slide IDs, undo/redo snapshots, persistence payloads, and the `window.SIYBContent` compatibility API.
