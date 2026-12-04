@@ -2754,3 +2754,42 @@ body.pm-sidebar-collapsed .pm-help-link>span{width:34px;height:30px}
 /* Keep the help shortcut reachable while the sidebar is collapsed. */
 body.pm-sidebar-collapsed .pm-sidebar-footer{display:block;padding:8px 0 0;border-top:0}
 body.pm-sidebar-collapsed .pm-sidebar-footnote{display:none}
+
+
+/* Phase 4 — tablet, mobile safe-area, and viewport hardening. */
+@media (min-width:761px) and (max-width:1024px){
+  #pmSidebar{width:240px;padding-left:11px;padding-right:11px}
+  #app>header,#stage,#app>footer,#toc{right:240px}
+  body.pm-sidebar-collapsed #app>header,
+  body.pm-sidebar-collapsed #stage,
+  body.pm-sidebar-collapsed #app>footer,
+  body.pm-sidebar-collapsed #toc{right:68px}
+  #app>header{gap:8px;padding-left:12px;padding-right:12px}
+  #brand{min-width:130px}
+  .top{padding:8px 9px;font-size:12px}
+}
+@media (max-width:760px){
+  header{padding-top:env(safe-area-inset-top);height:calc(50px + env(safe-area-inset-top))}
+  footer{padding-bottom:env(safe-area-inset-bottom);height:calc(60px + env(safe-area-inset-bottom))}
+  #stage{inset:calc(50px + env(safe-area-inset-top)) 0 calc(60px + env(safe-area-inset-bottom))}
+  #toc{inset:calc(50px + env(safe-area-inset-top)) 0 calc(60px + env(safe-area-inset-bottom))}
+  #pmSidebar{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .pm-project-list{max-height:min(38vh,360px);overscroll-behavior:contain}
+  .pm-project-dialog{padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow-y:auto}
+  .pm-project-dialog-card{max-height:100%;overflow-y:auto}
+  #app>header{min-width:0}
+  #section{min-width:0}
+}
+@media (max-width:360px){
+  #app>header{gap:5px;padding-left:6px;padding-right:6px}
+  #brand img{width:26px;height:26px}
+  #brand{gap:5px}
+  .pm-hamburger{width:32px;height:32px;flex-basis:32px}
+  #app>footer{gap:5px}
+  .nav{min-width:36px;width:36px;height:38px}
+  #counter{min-width:48px;font-size:10px}
+}
+#pmSidebar{overscroll-behavior:contain}
+#pmSidebar :focus-visible,#pmSidebarOverlay:focus-visible,#pmHamburger:focus-visible{
+  outline:3px solid #32addb;outline-offset:2px
+}

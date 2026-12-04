@@ -208,3 +208,35 @@ test("legacy app retains SIYBContent and delegates calculation to the extracted 
   assert.doesNotMatch(app, /const SIYBCalculationEngine\s*=/);
   assert.doesNotMatch(app, /function calculate\(\)\{let a=/);
 });
+
+
+test("responsive layout covers tablet, mobile safe areas, and compact phones", async () => {
+  const css = await read("src/styles/main.css");
+  const html = await read("index.html");
+  assert.match(css, /@media\s*\(min-width:\s*761px\)\s*and\s*\(max-width:\s*1024px\)/);
+  assert.match(css, /@media\s*\(max-width:\s*760px\)/);
+  assert.match(css, /@media\s*\(max-width:\s*360px\)/);
+  assert.match(css, /env\(safe-area-inset-top\)/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /overscroll-behavior:\s*contain/);
+  assert.match(html, /name="viewport"[^>]*width=device-width/);
+});
+
+test("sidebar mobile state is accessible and supports Escape dismissal", async () => {
+  const sidebar = await read("js/sidebar.js");
+  assert.match(sidebar, /aria-controls","pmSidebar"/);
+  assert.match(sidebar, /aria-expanded/);
+  assert.match(sidebar, /إغلاق القائمة الجانبية/);
+  assert.match(sidebar, /event\.key==="Escape"/);
+  assert.match(sidebar, /sidebar\.classList\.contains\("is-mobile-open"\)/);
+  assert.match(sidebar, /pmSidebarOverlay/);
+});
+
+test("project dialog and help shortcut remain usable in constrained layouts", async () => {
+  const css = await read("src/styles/main.css");
+  const sidebar = await read("js/sidebar.js");
+  assert.match(css, /width:min\(420px,calc\(100vw - 32px\)\)/);
+  assert.match(css, /\.pm-project-dialog-card\{max-height:100%;overflow-y:auto\}/);
+  assert.match(css, /body\.pm-sidebar-collapsed \.pm-help-link/);
+  assert.match(sidebar, /href="\.\/help\.html"/);
+});
