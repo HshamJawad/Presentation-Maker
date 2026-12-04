@@ -284,3 +284,16 @@ test("fullscreen control is anchored inside the header and remains reachable on 
   assert.match(css, /left:12px!important/);
   assert.match(css, /#fullBtn::after\{content:"⛶"/);
 });
+
+test("fullscreen control is a fixed, non-overlapping floating button and works independently of edit mode", async () => {
+  const css = await read("src/styles/main.css");
+  const app = await read("js/app.js");
+  const html = await read("index.html");
+  assert.match(css, /#fullBtn\{[\s\S]*?position:fixed!important/);
+  assert.match(css, /z-index:10050!important/);
+  assert.match(css, /body\.immersive-presentation #fullBtn\{display:none!important\}/);
+  assert.match(app, /document\.getElementById\('fullBtn'\)\.onclick=async\(\)=>/);
+  assert.doesNotMatch(app, /fullBtn'\)\.onclick=\(\)=>\{if\(inlineEditing\)return/);
+  assert.match(app, /document\.documentElement\.requestFullscreen\(\)/);
+  assert.match(html, /id="fullBtn" type="button" aria-label="ملء الشاشة"/);
+});
