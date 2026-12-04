@@ -62,6 +62,13 @@ Both supplied files identify as Cairo Regular (weight 400).
 - `public/js/app.js` remains a classic script to preserve legacy global behavior and avoid module-scope collisions.
 - Mutable slide state, rendering, flowchart, drag, undo/redo, backup, and editor logic remain in the legacy application file for now.
 
+## Phase 4G3 — Flowchart editor extraction
+
+- `js/flowchart-editor.js` owns the interactive flowchart modal lifecycle, node/edge form editing, preview rendering, node dragging, automatic layout, and save validation.
+- `js/app.js` retains compatibility entry points (`openFlowchartModal`, `closeFlowchartModal`, `saveFlowchartModal`) and supplies application callbacks for slide lookup and `SIYBContent` mutations.
+- The editor controller is loaded after the flowchart model/SVG renderer and before the application script.
+- The direct-on-slide flowchart interactions remain in the application layer in this stage to preserve their existing selection, branch, connector, drag, and toolbar behavior.
+
 ## Next stage
 
 Continue with a focused extraction of remaining UI boundaries only after mapping their consumers and mutation paths. The TOC controller is presentation-only and delegates all state changes to the existing application APIs. Preserve slide IDs, undo/redo snapshots, persistence payloads, and the `window.SIYBContent` compatibility API.
