@@ -246,3 +246,21 @@ test("sidebar source contains no escaped newline outside JavaScript strings", as
   assert.doesNotMatch(sidebar, /\\\\n\\s*hamburger\\.setAttribute/);
   assert.equal(sidebar, await read("public/js/sidebar.js"));
 });
+
+
+test("project dialog keyboard input cannot trigger presentation navigation", async () => {
+  const app = await read("js/app.js");
+  assert.match(app, /const typingTarget=target\?\.closest\?\.\('input,textarea,select,button,a,\[contenteditable="true"\],\[role="textbox"\]'\)/);
+  assert.match(app, /const projectDialogOpen=!!document\.querySelector\('\.pm-project-dialog:not\(\[hidden\]\)'\)/);
+  assert.match(app, /if\(typingTarget\|\|projectDialogOpen\|\|modalOpen\)return/);
+  assert.doesNotMatch(app, /if\(inlineEditing&&editingTarget\)return/);
+});
+
+test("sidebar-aware chrome keeps the fullscreen button and management toolbar in bounds", async () => {
+  const css = await read("src/styles/main.css");
+  assert.match(css, /--pm-sidebar-width:272px/);
+  assert.match(css, /body\.pm-sidebar-collapsed\{--pm-sidebar-width:68px\}/);
+  assert.match(css, /right:calc\(var\(--pm-sidebar-width,272px\) \+ 12px\)!important/);
+  assert.match(css, /\.inline-editor-bar\{[\s\S]*?z-index:20!important/);
+  assert.match(css, /body\.edit-mode #fullBtn\{display:inline-flex!important/);
+});
