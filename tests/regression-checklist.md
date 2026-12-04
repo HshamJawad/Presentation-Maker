@@ -7,6 +7,7 @@ Compare the Vite application with `reference/original-v112.html`.
 - [ ] Slide 1 cover title and final slide title match the baseline
 - [ ] Slide navigation and index
 - [ ] Navigation rejects invalid destinations without changing the active slide
+- [ ] TOC controller loads before app.js and exposes PresentationTOC.create
 - [ ] Navigation clears pending sequence timers and resets destination sequence progress
 - [ ] Same-slide navigation retains its refresh behavior
 - [ ] Previous/Next buttons and sequence-step navigation remain functional

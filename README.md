@@ -11,6 +11,7 @@
 - **Stage 3E:** Extract aligned slide collection insertion, removal, duplication, and reordering into `public/js/slide-collection.js`; rendering, persistence, history, and visual metadata remain application responsibilities.
 - **Stage 4A:** Extract DOM slide-section construction into `public/js/slide-renderer.js`; navigation, active-slide state, editing, animation, and fit behavior remain in `app.js`.
 - **Stage 4B:** Extract destination validation and slide-change lifecycle into `public/js/navigation.js`; sequence progression, rendering, and UI controls remain application responsibilities.
+- **Stage 4C:** Extract Table of Contents rendering and tile interactions into `public/js/toc.js`; slide state, navigation, reorder operations, and mutations remain application responsibilities.
 
 This is a gradual migration. Mutable slide state, rendering, editing, history, and flowchart logic remain in `public/js/app.js` until their boundaries can be extracted safely.
 
@@ -58,4 +59,4 @@ Both supplied files identify as Cairo Regular (weight 400).
 
 ## Next stage
 
-Extract the mutable slide-state boundary only after mapping every consumer and mutation path. Preserve slide IDs, undo/redo snapshots, persistence payloads, and the `window.SIYBContent` compatibility API.
+Continue with a focused extraction of remaining UI boundaries only after mapping their consumers and mutation paths. The TOC controller is presentation-only and delegates all state changes to the existing application APIs. Preserve slide IDs, undo/redo snapshots, persistence payloads, and the `window.SIYBContent` compatibility API.
