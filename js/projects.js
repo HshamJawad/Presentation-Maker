@@ -93,5 +93,6 @@
   storageKey:KEY
  });
  global.PresentationProjects=api;
- emit();
+ // Rehydrate the selected project's full snapshot (including visual metadata) on every reload.
+ activate(active());
 })(window);
