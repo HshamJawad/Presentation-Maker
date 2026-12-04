@@ -5,6 +5,7 @@
  if(!model)throw new Error('PresentationFlowchartModel must load before flowchart-svg.js');
  function create(options={}){
   const escapeHtml=typeof options.escapeHtml==='function'?options.escapeHtml:(value=>String(value??''));
+  const FC_NODE_PALETTES=model.palettes;
   function flowNodeShape(node){
  const x=node.x,y=node.y,p=FC_NODE_PALETTES[node.color]||FC_NODE_PALETTES.sky;
  const paint=`style="fill:${p.fill};stroke:${p.stroke}"`;
