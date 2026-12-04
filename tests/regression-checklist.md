@@ -16,6 +16,9 @@ Compare the Vite application with `reference/original-v112.html`.
 - [ ] Add, duplicate, reorder, paste, and delete slides
 - [ ] Slide IDs remain stable through reorder and reload
 - [ ] Undo and redo restore slide content and structure
+- [ ] History limit remains 40 snapshots
+- [ ] Undo and redo work after add, delete, reorder, content edits, tables, images, and flowchart changes
+- [ ] Reset All clears both undo and redo history
 
 ## Editing
 - [ ] Inline editing and automatic save
