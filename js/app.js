@@ -254,6 +254,10 @@ function reorderSlide(from,to){
 /* Phase 2 revised — direct in-slide editing, bound to Phase 1 content data */
 let inlineEditing=false;
 const stage=document.getElementById('stage'),toc=document.getElementById('toc');
+const presentationFloatingTools=window.PresentationFloatingTools.create({
+ stage,
+ isEditing:()=>inlineEditing
+});
 const inlineSaveState=document.getElementById('inlineSaveState');
 let siybToastTimer=null;
 function showSiybToast(message,isError=false){
@@ -974,6 +978,11 @@ function compactFlowchartToolbar(toolbar){
  const range=toolbar.querySelector('[data-fc-bend]'),label=range?.closest('label');
  if(label){label.title='ضبط مسار الرابط';label.setAttribute('aria-label','ضبط مسار الرابط');}
 }
+function moveFloatingToolsToLayer(active){return presentationFloatingTools.moveToLayer(active);}
+function bindFloatingToolPositionUpdates(){return presentationFloatingTools.bindUpdates();}
+function ensureFloatingToolLayer(active){return presentationFloatingTools.ensureLayer(active);}
+function positionFloatingToolbars(active){return presentationFloatingTools.position(active);}
+
 function positionFlowchartToolbar(article,anchor,toolbar){
  if(!article||!anchor||!toolbar)return;
  toolbar.hidden=false;compactFlowchartToolbar(toolbar);
@@ -1845,95 +1854,8 @@ function setSiybSequenceDelay(key,direction){
 
 let floatingToolIdCounter=0;
 
-function ensureFloatingToolLayer(active){
- let layer=document.getElementById('siybFloatingToolbarLayer');
- if(!layer){
-  layer=document.createElement('div');
-  layer.id='siybFloatingToolbarLayer';
-  layer.setAttribute('aria-label','أشرطة أدوات تحرير العناصر');
-  document.body.appendChild(layer);
- }
- layer.dataset.activeSlide=active?.dataset?.slideIndex??'';
- return layer;
-}
-function positionFloatingToolbars(active){
- const layer=document.getElementById('siybFloatingToolbarLayer');
- if(!inlineEditing||!active||!layer)return;
- if(document.body.classList.contains('toc-open')){
-  layer.querySelectorAll(':scope > [data-floating-toolbar="1"]').forEach(bar=>{
-   bar.style.setProperty('visibility','hidden','important');
-   bar.style.setProperty('pointer-events','none','important');
-  });
-  return;
- }
- const stageRect=stage.getBoundingClientRect();
- // The scrollable stage is the real visible viewport in edit mode.
- // CSS in the legacy toolbar portal forces display:inline-flex!important,
- // so visibility (also !important) is used for reliable clipping.
- const clipTop=Math.max(0,stageRect.top);
- const clipBottom=Math.min(window.innerHeight,stageRect.bottom);
- const clipLeft=Math.max(0,stageRect.left);
- const clipRight=Math.min(window.innerWidth,stageRect.right);
- layer.querySelectorAll(':scope > [data-floating-toolbar="1"]').forEach(bar=>{
-  const hide=()=>{
-   bar.style.setProperty('visibility','hidden','important');
-   bar.style.setProperty('pointer-events','none','important');
-  };
-  hide();
-  const anchor=bar._floatingAnchor;
-  if(!anchor||!anchor.isConnected||!active.contains(anchor))return;
-  const ar=anchor.getBoundingClientRect();
-  // Hide when the anchored element is outside the visible stage viewport.
-  if(ar.bottom<=clipTop||ar.top<clipTop||ar.top>=clipBottom||ar.right<=clipLeft||ar.left>=clipRight)return;
-  const br=bar.getBoundingClientRect();
-  const width=br.width,height=br.height;
-  if(!width||!height)return;
-  // Keep the toolbar directly above its element, but entirely within #stage.
-  const top=ar.top-height-7;
-  if(top<clipTop+2||top+height>clipBottom-2||width>clipRight-clipLeft)return;
-  let left=ar.left+(ar.width-width)/2;
-  left=Math.max(clipLeft+4,Math.min(clipRight-width-4,left));
-  bar.style.setProperty('left',left+'px','important');
-  bar.style.setProperty('top',top+'px','important');
-  bar.style.setProperty('position','fixed','important');
-  bar.style.setProperty('transform','none','important');
-  bar.style.setProperty('visibility','visible','important');
-  bar.style.setProperty('pointer-events','auto','important');
- });
-}
-function moveFloatingToolsToLayer(active){
- if(!active)return;
- const layer=ensureFloatingToolLayer(active);
- // Remove toolbars belonging to the previous slide before registering this one.
- layer.replaceChildren();
- const bars=[...active.querySelectorAll('.sequence-item-tools,.element-floating-tools')];
- bars.forEach(bar=>{
-  const anchor=bar.parentElement;
-  if(!anchor)return;
-  bar._floatingAnchor=anchor;
-  bar.dataset.floatingToolbar='1';
-  bar.style.setProperty('visibility','hidden','important');
-  bar.style.setProperty('pointer-events','none','important');
-  layer.appendChild(bar);
- });
- positionFloatingToolbars(active);
- requestAnimationFrame(()=>positionFloatingToolbars(active));
-}
-function bindFloatingToolPositionUpdates(){
- if(window.__siybFloatingToolsBound)return;
- window.__siybFloatingToolsBound=true;
- const refresh=()=>requestAnimationFrame(()=>{
-  const active=stage.querySelector('.slide.active');
-  if(active)positionFloatingToolbars(active);
- });
- stage.addEventListener('scroll',refresh,{passive:true});
- // Capture scroll events from the slide itself (notably on mobile/tablet).
- document.addEventListener('scroll',refresh,{capture:true,passive:true});
- window.addEventListener('resize',refresh,{passive:true});
- window.visualViewport?.addEventListener('resize',refresh,{passive:true});
- window.visualViewport?.addEventListener('scroll',refresh,{passive:true});
- document.addEventListener('fullscreenchange',refresh);
-}
+
+
 function deleteSequenceElement(key,index,element){
  const parts=String(key||'').split('.');
  const root=parts[0],n=Number(parts[1]);
