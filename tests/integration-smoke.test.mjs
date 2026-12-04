@@ -303,3 +303,30 @@ test("fullscreen control is outside the header stacking context and has a CSS-dr
   assert.match(app, /document\.getElementById\('fullBtn'\)\.onclick=async\(\)=>/);
   assert.match(app, /document\.documentElement\.requestFullscreen\(\)/);
 });
+
+
+test("header actions stay centered as one responsive group and fullscreen is inside the header", async () => {
+  const html = await read("index.html");
+  const css = await read("src/styles/main.css");
+  const groupAt = html.indexOf('id="headerActions"');
+  const fullAt = html.indexOf('id="fullBtn"');
+  const headerEnd = html.indexOf("</header>");
+  assert.ok(groupAt > 0 && fullAt > groupAt && fullAt < headerEnd,
+    "fullscreen must be part of the centered header action group");
+  for (const id of ["tocBtn", "presentationModeBtn", "editorBtn", "fullBtn"]) {
+    const at = html.indexOf('id="' + id + '"');
+    assert.ok(at > groupAt && at < headerEnd, id + " must be in headerActions");
+  }
+  assert.match(css, /#app>header\{display:grid!important;grid-template-columns:minmax\(0,1fr\) auto minmax\(0,1fr\)!important/);
+  assert.match(css, /#headerActions\{grid-column:2/);
+  assert.match(css, /#fullBtn\.fullscreen-top\{[\s\S]*?position:relative!important/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?#headerActions\{[\s\S]*?justify-content:center!important/);
+});
+
+test("slide navigation remains visible in regular presentation mode and fullscreen hides chrome only in immersive mode", async () => {
+  const html = await read("index.html");
+  const css = await read("src/styles/main.css");
+  assert.match(html, /<footer>[\s\S]*?id="prev"[\s\S]*?id="next"[\s\S]*?<\/footer>/);
+  assert.match(css, /body\.immersive-presentation #app>footer/);
+  assert.match(css, /body\.immersive-presentation #headerActions\{display:none!important\}/);
+});
