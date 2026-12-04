@@ -2198,13 +2198,16 @@ document.getElementById('tocBtn').onclick=()=>{
  }
 };document.getElementById('fullBtn').onclick=()=>{if(inlineEditing)return;document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();};
 document.addEventListener('keydown',e=>{
+ // Never hijack keystrokes while a field, control, or modal owns keyboard focus.
+ // In particular, Space must remain a normal character in the new-project name.
+ const target=e.target;
+ const typingTarget=target?.closest?.('input,textarea,select,button,a,[contenteditable="true"],[role="textbox"]');
+ const projectDialogOpen=!!document.querySelector('.pm-project-dialog:not([hidden])');
+ const modalOpen=!!document.querySelector('#visualEditorModal.open,#siybSettingsModal.open,.modal.open');
+ if(typingTarget||projectDialogOpen||modalOpen)return;
  if(inlineEditing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)window.SIYBContent.redo();else window.SIYBContent.undo();return;}
  if(inlineEditing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();window.SIYBContent.redo();return;}
  if(inlineEditing&&e.key==='Escape'){setInlineMode(false);return;}
- // While typing in a table cell/title or any editable field, keep spaces and
- // arrow keys for text editing instead of triggering slide navigation.
- const editingTarget=e.target?.closest?.('[data-table-cell],[data-table-title],[contenteditable="true"],input,textarea,select');
- if(inlineEditing&&editingTarget)return;
  if(['ArrowLeft','PageDown',' '].includes(e.key)){e.preventDefault();handleSiybPresentationNavigation(1)}
  if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();handleSiybPresentationNavigation(-1)}
  if(e.key==='Escape'){toc.classList.remove('open');document.body.classList.remove('toc-open')}
