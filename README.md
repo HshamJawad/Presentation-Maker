@@ -5,6 +5,7 @@
 - **Stage 1:** Transfer the original single-file application into a Vite project, preserve the original reference, and configure GitHub Pages deployment.
 - **Stage 2:** Introduce an isolated browser-storage adapter while keeping the legacy application as a classic script.
 - **Stage 3A:** Extract the immutable 39-slide baseline dataset into `public/js/slide-data.js`, loaded before the legacy runtime.
+- **Stage 3B:** Extract undo/redo stack management into `public/js/history.js`; application slide state and snapshot contents remain owned by `app.js`.
 
 This is a gradual migration. Mutable slide state, rendering, editing, history, and flowchart logic remain in `public/js/app.js` until their boundaries can be extracted safely.
 
