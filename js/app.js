@@ -1215,151 +1215,22 @@ document.addEventListener('change',function(ev){
  if(chart)window.SIYBContent.updateFlowchart(idx,ci,chart);
 });
 
-let flowchartModalState={slideIndex:null,editIndex:null,data:null,dragId:null};
-function flowchartOptions(selected,exclude=''){
- const data=flowchartModalState.data||defaultFlowchart();
- return data.nodes.filter(n=>n.id!==exclude).map(n=>`<option value="${esc(n.id)}" ${n.id===selected?'selected':''}>${esc(n.text||n.id)}</option>`).join('');
-}
-function renderFlowchartEditorFields(){
- const modal=document.getElementById('flowchartEditorModal');if(!modal||!flowchartModalState.data)return;
- const data=flowchartModalState.data;
- modal.querySelector('#flowchartTitle').value=data.title;
- modal.querySelector('#flowchartOrientation').value=data.orientation;
- modal.querySelector('#flowchartNodes').innerHTML=data.nodes.map((n,i)=>`<div class="flowchart-node-row" data-fc-node-row="${esc(n.id)}"><input data-fc-node-text="${esc(n.id)}" value="${esc(n.text)}" aria-label="نص العقدة ${i+1}" placeholder="نص العقدة"><select data-fc-node-type="${esc(n.id)}" aria-label="نوع الشكل"><option value="start" ${n.type==='start'?'selected':''}>بداية</option><option value="end" ${n.type==='end'?'selected':''}>نهاية</option><option value="process" ${n.type==='process'?'selected':''}>إجراء</option><option value="decision" ${n.type==='decision'?'selected':''}>قرار</option><option value="io" ${n.type==='io'?'selected':''}>إدخال/إخراج</option></select><button type="button" data-fc-remove-node="${esc(n.id)}" title="حذف العقدة">×</button></div>`).join('');
- modal.querySelector('#flowchartEdges').innerHTML=data.edges.map((e,i)=>`<div class="flowchart-edge-row" data-fc-edge-row="${i}"><select data-fc-edge-from="${i}" aria-label="من">${flowchartOptions(e.from)}</select><select data-fc-edge-to="${i}" aria-label="إلى">${flowchartOptions(e.to,e.from)}</select><input data-fc-edge-label="${i}" value="${esc(e.label)}" maxlength="24" placeholder="نعم / لا"><button type="button" data-fc-remove-edge="${i}" title="حذف الربط">×</button></div>`).join('')||'<p class="flowchart-help">لا توجد روابط بعد. أضف رابطاً لربط العقد.</p>';
- modal.querySelector('#flowchartPreview').innerHTML=renderFlowchartSvg(data,true);
-}
-function autoLayoutSlideFlowchart(data,orientation){
- const d=cleanFlowchartData(data),nodes=d.nodes,edges=d.edges;
- if(nodes.length<2)return d;
- const horizontal=orientation==='horizontal',nodeMap=new Map(nodes.map(n=>[n.id,n]));
- const indegree=new Map(nodes.map(n=>[n.id,0])),out=new Map(nodes.map(n=>[n.id,[]])),incoming=new Map(nodes.map(n=>[n.id,[]]));
- edges.forEach(e=>{if(nodeMap.has(e.from)&&nodeMap.has(e.to)){out.get(e.from).push(e.to);incoming.get(e.to).push(e.from);indegree.set(e.to,indegree.get(e.to)+1);}});
- const rank=new Map(nodes.map(n=>[n.id,0])),queue=nodes.filter(n=>indegree.get(n.id)===0).map(n=>n.id),seen=new Set();
- while(queue.length){const id=queue.shift();if(seen.has(id))continue;seen.add(id);for(const to of out.get(id)){rank.set(to,Math.max(rank.get(to),rank.get(id)+1));indegree.set(to,indegree.get(to)-1);if(indegree.get(to)===0)queue.push(to);}}
- const maxRank=Math.max(0,...rank.values());nodes.filter(n=>!seen.has(n.id)).forEach(n=>rank.set(n.id,maxRank+1));
- const layers=new Map();nodes.forEach(n=>{const r=rank.get(n.id)||0;if(!layers.has(r))layers.set(r,[]);layers.get(r).push(n.id);});
- const keys=[...layers.keys()].sort((a,b)=>a-b),order=new Map();keys.forEach(k=>order.set(k,new Map(layers.get(k).map((id,i)=>[id,i]))));
- for(let sweep=0;sweep<6;sweep++){const forward=sweep%2===0,walk=forward?keys.slice(1):keys.slice(0,-1).reverse();for(const k of walk){const nr=k+(forward?-1:1),pos=order.get(nr)||new Map(),ids=layers.get(k).slice();ids.sort((a,b)=>{const aa=(forward?incoming.get(a):out.get(a)).map(x=>pos.get(x)).filter(Number.isFinite),bb=(forward?incoming.get(b):out.get(b)).map(x=>pos.get(x)).filter(Number.isFinite);const av=aa.length?aa.reduce((x,y)=>x+y,0)/aa.length:(order.get(k).get(a)??0),bv=bb.length?bb.reduce((x,y)=>x+y,0)/bb.length:(order.get(k).get(b)??0);return av-bv;});layers.set(k,ids);order.set(k,new Map(ids.map((id,i)=>[id,i])));}}
- const layerGap=horizontal?Math.max(230,Math.min(360,620/Math.max(1,keys.length-1))):Math.max(160,Math.min(230,560/Math.max(1,keys.length-1))),crossGap=horizontal?120:190,center=horizontal?360:500;
- keys.forEach((k,li)=>{const ids=layers.get(k),count=ids.length;ids.forEach((id,i)=>{const n=nodeMap.get(id),cross=(i-(count-1)/2)*crossGap;if(horizontal){n.x=120+li*layerGap;n.y=center+cross;}else{n.x=center+cross;n.y=90+li*layerGap;}});});
- d.orientation=orientation;return d;
-}
-function autoLayoutFlowchart(data,orientation){
- const d=cleanFlowchartData(data);d.orientation=orientation;
- const n=d.nodes,byId=new Map(n.map(x=>[x.id,x]));
- if(orientation==='horizontal'){
-  const positions=[[90,340],[300,340],[530,340],[790,205],[790,475],[1000,205],[1000,475]];
-  n.forEach((node,i)=>{const p=positions[i]||[100+(i%4)*250,100+Math.floor(i/4)*150];node.x=p[0];node.y=p[1];});
- }else{
-  const positions=[[550,65],[550,175],[550,295],[300,465],[800,465],[300,590],[800,590]];
-  n.forEach((node,i)=>{const p=positions[i]||[180+(i%3)*370,100+Math.floor(i/3)*150];node.x=p[0];node.y=p[1];});
- }
- return d;
-}
-function ensureFlowchartModal(){
- let modal=document.getElementById('flowchartEditorModal');if(modal)return modal;
- modal=document.createElement('div');modal.id='flowchartEditorModal';modal.className='flowchart-modal-overlay';
- modal.innerHTML=`<div class="flowchart-modal" role="dialog" aria-modal="true" aria-labelledby="flowchartModalTitle">
-  <div class="flowchart-modal-head"><div><small>محرر المخططات الانسيابية</small><h2 id="flowchartModalTitle">إضافة مخطط</h2></div><button type="button" data-fc-close aria-label="إغلاق">×</button></div>
-  <div class="flowchart-modal-body">
-   <section class="flowchart-editor-panel">
-    <label class="flowchart-field"><b>عنوان المخطط</b><input id="flowchartTitle" maxlength="90" value="مخطط سير العمل"></label>
-    <div class="flowchart-section-bar"><h3>العقد والأشكال</h3><button type="button" id="flowchartAddNode">＋ إضافة عقدة</button></div>
-    <div id="flowchartNodes"></div>
-    <div class="flowchart-section-bar"><h3>الروابط والتفرعات</h3><button type="button" id="flowchartAddEdge">＋ إضافة رابط</button></div>
-    <div id="flowchartEdges"></div>
-    <p class="flowchart-help">اختر العقدة المصدر والوجهة، واكتب تسمية الفرع مثل «نعم» أو «لا». يمكنك سحب الأشكال في المعاينة لتغيير مواقعها.</p>
-   </section>
-   <section class="flowchart-preview-panel">
-    <h3>معاينة المخطط — اسحب الأشكال لتعديل مواقعها</h3>
-    <div class="flowchart-layout-tools"><label>الاتجاه <select id="flowchartOrientation"><option value="vertical">عمودي</option><option value="horizontal">أفقي</option></select></label><button type="button" id="flowchartAutoLayout">ترتيب تلقائي</button></div>
-    <div class="flowchart-preview-wrap" id="flowchartPreview"></div>
-   </section>
-  </div>
-  <div class="flowchart-modal-actions"><button type="button" class="fc-cancel" data-fc-close>إلغاء</button><button type="button" class="fc-save" id="flowchartSave">حفظ المخطط</button></div>
- </div>`;
- document.body.appendChild(modal);
- modal.addEventListener('click',e=>{
-  if(e.target===modal||e.target.closest('[data-fc-close]'))closeFlowchartModal();
-  const removeNode=e.target.closest('[data-fc-remove-node]');
-  if(removeNode){const id=removeNode.dataset.fcRemoveNode;flowchartModalState.data.nodes=flowchartModalState.data.nodes.filter(n=>n.id!==id);flowchartModalState.data.edges=flowchartModalState.data.edges.filter(x=>x.from!==id&&x.to!==id);renderFlowchartEditorFields();}
-  const removeEdge=e.target.closest('[data-fc-remove-edge]');
-  if(removeEdge){flowchartModalState.data.edges.splice(Number(removeEdge.dataset.fcRemoveEdge),1);renderFlowchartEditorFields();}
- });
- modal.querySelector('#flowchartAddNode').onclick=()=>{
-  const d=flowchartModalState.data,id='node'+(Date.now().toString(36));
-  d.nodes.push({id,type:'process',text:'خطوة جديدة',x:550,y:350});
-  renderFlowchartEditorFields();
- };
- modal.querySelector('#flowchartAddEdge').onclick=()=>{
-  const d=flowchartModalState.data;if(d.nodes.length<2)return;
-  d.edges.push({from:d.nodes[0].id,to:d.nodes[1].id,label:''});renderFlowchartEditorFields();
- };
- modal.querySelector('#flowchartOrientation').onchange=e=>{
-  flowchartModalState.data=autoLayoutFlowchart(flowchartModalState.data,e.target.value);renderFlowchartEditorFields();
- };
- modal.querySelector('#flowchartAutoLayout').onclick=()=>{
-  flowchartModalState.data=autoLayoutFlowchart(flowchartModalState.data,modal.querySelector('#flowchartOrientation').value);renderFlowchartEditorFields();
- };
- modal.querySelector('#flowchartSave').onclick=saveFlowchartModal;
- modal.querySelector('#flowchartPreview').addEventListener('pointerdown',startFlowchartNodeDrag);
- // Keep drag tracking on the document because the SVG preview is redrawn as a node moves.
- document.addEventListener('pointermove',moveFlowchartNodeDrag,{passive:false});
- document.addEventListener('pointerup',endFlowchartNodeDrag);
- document.addEventListener('pointercancel',endFlowchartNodeDrag);
- ['input','change'].forEach(type=>modal.addEventListener(type,e=>{
-  const t=e.target;
-  if(t.id==='flowchartTitle'){flowchartModalState.data.title=t.value;return;}
-  const textId=t.dataset.fcNodeText,typeId=t.dataset.fcNodeType;
-  if(textId){const n=flowchartModalState.data.nodes.find(x=>x.id===textId);if(n)n.text=t.value;refreshFlowchartPreview();return;}
-  if(typeId){const n=flowchartModalState.data.nodes.find(x=>x.id===typeId);if(n)n.type=t.value;refreshFlowchartPreview();return;}
-  const from=t.dataset.fcEdgeFrom,to=t.dataset.fcEdgeTo,label=t.dataset.fcEdgeLabel;
-  if(from!==undefined)flowchartModalState.data.edges[Number(from)].from=t.value;
-  if(to!==undefined)flowchartModalState.data.edges[Number(to)].to=t.value;
-  if(label!==undefined)flowchartModalState.data.edges[Number(label)].label=t.value;
-  if(from!==undefined||to!==undefined||label!==undefined)refreshFlowchartPreview();
- }));
- return modal;
-}
-function refreshFlowchartPreview(){
- const host=document.querySelector('#flowchartEditorModal #flowchartPreview');
- if(host)host.innerHTML=renderFlowchartSvg(flowchartModalState.data,true);
-}
-function startFlowchartNodeDrag(event){
- const g=event.target.closest?.('[data-fc-drag-id]');if(!g)return;
- const id=g.dataset.fcDragId,svg=g.ownerSVGElement;if(!svg)return;
- flowchartModalState.dragId=id;flowchartModalState.dragSvg=svg;
- try{g.setPointerCapture(event.pointerId);}catch(_){}
- event.preventDefault();
-}
-function moveFlowchartNodeDrag(event){
- const id=flowchartModalState.dragId,svg=flowchartModalState.dragSvg;if(!id||!svg)return;
- const rect=svg.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width*1100,y=(event.clientY-rect.top)/rect.height*720;
- const node=flowchartModalState.data.nodes.find(n=>n.id===id);if(!node)return;
- node.x=Math.max(90,Math.min(1010,x));node.y=Math.max(55,Math.min(650,y));
- refreshFlowchartPreview();
-}
-function endFlowchartNodeDrag(){flowchartModalState.dragId=null;flowchartModalState.dragSvg=null;}
-function openFlowchartModal(editIndex=null){
- const slideIndex=idx,existing=editIndex===null?null:slides[slideIndex]?.extraFlowcharts?.[editIndex];
- flowchartModalState={slideIndex,editIndex:existing?editIndex:null,data:cleanFlowchartData(existing||defaultFlowchart()),dragId:null,dragSvg:null};
- const modal=ensureFlowchartModal();modal.querySelector('#flowchartModalTitle').textContent=existing?'تعديل المخطط':'إضافة مخطط';
- renderFlowchartEditorFields();modal.classList.add('open');
-}
-function closeFlowchartModal(){const modal=document.getElementById('flowchartEditorModal');if(modal)modal.classList.remove('open');flowchartModalState.dragId=null;}
-function saveFlowchartModal(){
- try{
-  const modal=ensureFlowchartModal(),data=cleanFlowchartData(flowchartModalState.data);
-  data.title=String(modal.querySelector('#flowchartTitle').value||'مخطط انسيابي').trim().slice(0,90)||'مخطط انسيابي';
-  if(data.nodes.length<2){alert('أضف عقدتين على الأقل للمخطط.');return;}
-  if(!data.edges.length){alert('أضف رابطاً واحداً على الأقل بين العقد.');return;}
-  const slideIndex=flowchartModalState.slideIndex,editIndex=flowchartModalState.editIndex;
-  if(editIndex===null)window.SIYBContent.addFlowchart(slideIndex,data);
-  else window.SIYBContent.updateFlowchart(slideIndex,editIndex,data);
-  closeFlowchartModal();
- }catch(error){console.error('Flowchart save failed:',error);alert('تعذر حفظ المخطط: '+(error?.message||'خطأ غير معروف'));}
-}
+const flowchartEditor=window.PresentationFlowchartEditor.create({
+ clean:cleanFlowchartData,
+ createDefault:defaultFlowchart,
+ renderSvg:(data,preview)=>renderFlowchartSvg(data,preview),
+ escapeHtml:esc,
+ addFlowchart:(slideIndex,data)=>window.SIYBContent.addFlowchart(slideIndex,data),
+ updateFlowchart:(slideIndex,editIndex,data)=>window.SIYBContent.updateFlowchart(slideIndex,editIndex,data),
+ getSlideIndex:()=>idx,
+ getFlowchart:(slideIndex,editIndex)=>slides[slideIndex]?.extraFlowcharts?.[editIndex],
+ alert:message=>alert(message),
+ onError:(error)=>console.error('Flowchart save failed:',error)
+});
+function openFlowchartModal(editIndex=null){return flowchartEditor.open(editIndex);}
+function closeFlowchartModal(){return flowchartEditor.close();}
+function saveFlowchartModal(){return flowchartEditor.save();}
+
 document.addEventListener('input',event=>{
  const el=event.target.closest?.('[data-fc-inline-text]');if(!el)return;
  const chartIndex=Number(el.closest('[data-flowchart-index]')?.dataset.flowchartIndex),nodeId=el.dataset.fcInlineText;
