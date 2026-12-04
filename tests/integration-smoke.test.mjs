@@ -278,11 +278,13 @@ test("presentation mode provides an immersive slides-only view with Escape exit"
   assert.match(css, /body\.immersive-presentation #stage\{[\s\S]*?inset:0!important/);
 });
 
-test("fullscreen control is anchored inside the header and remains reachable on mobile", async () => {
+test("fullscreen control uses a fixed floating position and remains reachable on mobile", async () => {
   const css = await read("src/styles/main.css");
-  assert.match(css, /#fullBtn\{[\s\S]*?position:absolute!important/);
+  assert.match(css, /#fullBtn\{[\s\S]*?position:fixed!important/);
   assert.match(css, /left:12px!important/);
-  assert.match(css, /#fullBtn::after\{content:"⛶"/);
+  assert.match(css, /width:44px!important/);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#fullBtn\{[\s\S]*?width:40px!important/);
+  assert.match(css, /body\.immersive-presentation #fullBtn\{display:none!important\}/);
 });
 
 test("fullscreen control is a fixed, non-overlapping floating button and works independently of edit mode", async () => {
