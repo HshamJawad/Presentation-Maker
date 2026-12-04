@@ -2832,3 +2832,80 @@ body.edit-mode #fullBtn{display:inline-flex!important;flex:0 0 auto;white-space:
   }
   body.edit-mode #fullBtn{display:inline-flex!important}
 }
+
+
+/* Immersive presentation view — slides only, regardless of sidebar state. */
+body.immersive-presentation #app>header,
+body.immersive-presentation #app>footer,
+body.immersive-presentation #pmSidebar,
+body.immersive-presentation #pmSidebarOverlay,
+body.immersive-presentation #toc,
+body.immersive-presentation #inlineEditorBar{
+  display:none!important;
+}
+body.immersive-presentation #app{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100dvh!important;
+}
+body.immersive-presentation #stage{
+  position:absolute!important;
+  inset:0!important;
+  right:0!important;
+  bottom:0!important;
+  width:100%!important;
+  height:100%!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:auto!important;
+  background:#002536!important;
+}
+body.immersive-presentation .slide{
+  max-width:100%!important;
+}
+body.immersive-presentation .slide.active{
+  margin-inline:auto!important;
+}
+body.immersive-presentation .sequence-item-tools,
+body.immersive-presentation .element-floating-tools,
+body.immersive-presentation .card-editor-delete,
+body.immersive-presentation .point-editor-delete,
+body.immersive-presentation .image-editor-delete,
+body.immersive-presentation .card-editor-add,
+body.immersive-presentation .universal-content-tools{
+  display:none!important;
+}
+
+/* Keep fullscreen accessible at the physical left edge of the header. */
+#app>header{
+  position:relative!important;
+  padding-left:126px!important;
+  overflow:visible!important;
+}
+#fullBtn{
+  position:absolute!important;
+  left:12px!important;
+  right:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  z-index:6!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px){
+  #app>header{padding-left:54px!important}
+  #fullBtn{
+    left:7px!important;
+    width:38px!important;
+    min-width:38px!important;
+    height:38px!important;
+    padding:0!important;
+    overflow:hidden!important;
+    font-size:0!important;
+  }
+  #fullBtn::after{content:"⛶";font-size:22px;line-height:1}
+}
+@media(prefers-reduced-motion:reduce){
+  body.immersive-presentation #stage{scroll-behavior:auto!important}
+}

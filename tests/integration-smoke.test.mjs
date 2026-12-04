@@ -264,3 +264,23 @@ test("sidebar-aware chrome keeps the fullscreen button and management toolbar in
   assert.match(css, /\.inline-editor-bar\{[\s\S]*?z-index:20!important/);
   assert.match(css, /body\.edit-mode #fullBtn\{display:inline-flex!important/);
 });
+
+
+test("presentation mode provides an immersive slides-only view with Escape exit", async () => {
+  const app = await read("js/app.js");
+  const css = await read("src/styles/main.css");
+  assert.match(app, /document\.body\.classList\.add\('immersive-presentation'\)/);
+  assert.match(app, /e\.key==='Escape'&&exitImmersivePresentation\(\)/);
+  assert.match(app, /document\.body\.classList\.remove\('immersive-presentation'\)/);
+  assert.match(css, /body\.immersive-presentation #app>header/);
+  assert.match(css, /body\.immersive-presentation #pmSidebar/);
+  assert.match(css, /body\.immersive-presentation #app>footer/);
+  assert.match(css, /body\.immersive-presentation #stage\{[\s\S]*?inset:0!important/);
+});
+
+test("fullscreen control is anchored inside the header and remains reachable on mobile", async () => {
+  const css = await read("src/styles/main.css");
+  assert.match(css, /#fullBtn\{[\s\S]*?position:absolute!important/);
+  assert.match(css, /left:12px!important/);
+  assert.match(css, /#fullBtn::after\{content:"⛶"/);
+});

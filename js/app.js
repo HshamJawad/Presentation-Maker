@@ -502,7 +502,24 @@ window.PresentationProjectAdapter=Object.freeze({
 document.getElementById('visualSettingsBtn')?.addEventListener('click',openSiybSettings);
 
 document.getElementById('editorBtn').addEventListener('click',()=>{setInlineMode(true);renderTiles();});
-document.getElementById('presentationModeBtn').addEventListener('click',()=>{setInlineMode(false);renderTiles();});
+function exitImmersivePresentation(){
+ if(!document.body.classList.contains('immersive-presentation'))return false;
+ document.body.classList.remove('immersive-presentation');
+ requestAnimationFrame(()=>fitActiveSlide());
+ return true;
+}
+document.getElementById('presentationModeBtn').addEventListener('click',()=>{
+ setInlineMode(false);
+ renderTiles();
+ document.body.classList.add('immersive-presentation');
+ requestAnimationFrame(()=>fitActiveSlide());
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&exitImmersivePresentation()){
+  e.preventDefault();
+  e.stopImmediatePropagation();
+ }
+});
 document.getElementById('orderSlidesBtn').addEventListener('click',()=>{toc.classList.add('open');renderTiles();});
 document.getElementById('inlineDone').addEventListener('click',()=>setInlineMode(false));
 document.getElementById('inlineReset').addEventListener('click',()=>{if(!confirm('استعادة المحتوى الأصلي لهذه الشريحة؟'))return;window.SIYBContent.resetSlide(idx);draw();setInlineMode(true);});
