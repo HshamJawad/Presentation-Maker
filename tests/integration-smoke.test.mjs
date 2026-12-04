@@ -13,13 +13,13 @@ const scriptOrder = [
   "slide-identity.js", "slide-collection.js", "slide-renderer.js",
   "navigation.js", "toc.js", "editor-zoom.js", "edit-mode.js",
   "floating-tools.js", "flowchart-model.js", "flowchart-svg.js",
-  "flowchart-editor.js", "transfer-backup.js", "calculation-engine.js", "app.js"
+  "flowchart-editor.js", "transfer-backup.js", "calculation-engine.js", "app.js", "sidebar.js"
 ];
 
 async function runtime() {
   const window = {};
   const context = vm.createContext({ window, console });
-  for (const file of scriptOrder.filter((name) => name !== "app.js")) {
+  for (const file of scriptOrder.filter((name) => name !== "app.js" && name !== "sidebar.js")) {
     vm.runInContext(await read(`js/${file}`), context, { filename: file });
   }
   return window;
@@ -34,6 +34,15 @@ test("classic runtime dependencies are ordered before app.js", async () => {
 
 test("source and public runtime mirrors are byte-identical", async () => {
   for (const file of scriptOrder) assert.equal(await read(`js/${file}`), await read(`public/js/${file}`), file);
+});
+
+test("sidebar runtime script is valid JavaScript and loads after app.js", async () => {
+  const html = await read("index.html");
+  const appIndex = html.indexOf('./js/app.js');
+  const sidebarIndex = html.indexOf('./js/sidebar.js');
+  assert.notEqual(sidebarIndex, -1, "sidebar.js must be included in index.html");
+  assert.ok(sidebarIndex > appIndex, "sidebar.js must load after app.js");
+  assert.doesNotThrow(() => new vm.Script(await read("js/sidebar.js")));
 });
 
 test("protected original reference retains its expected Git blob hash", async () => {
