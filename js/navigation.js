@@ -21,7 +21,6 @@
       if (!Number.isInteger(target) || target < 0 || target >= count) return false;
 
       const current = Number(options.getActiveIndex()) || 0;
-      if (target === current) return false;
 
       const preserveSequence = !!(settings && settings.preserveSequence);
       options.beforeNavigate({ from: current, to: target, preserveSequence });

@@ -6,6 +6,10 @@ Compare the Vite application with `reference/original-v112.html`.
 - [ ] Initial load and all 39 original slides render
 - [ ] Slide 1 cover title and final slide title match the baseline
 - [ ] Slide navigation and index
+- [ ] Navigation rejects invalid destinations without changing the active slide
+- [ ] Navigation clears pending sequence timers and resets destination sequence progress
+- [ ] Same-slide navigation retains its refresh behavior
+- [ ] Previous/Next buttons and sequence-step navigation remain functional
 - [ ] Branding and design settings render correctly
 - [ ] Responsive layout on desktop, tablet, and mobile
 
