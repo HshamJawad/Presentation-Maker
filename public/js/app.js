@@ -2544,30 +2544,18 @@ document.addEventListener('keydown',e=>{
  if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();handleSiybPresentationNavigation(-1)}
  if(e.key==='Escape'){toc.classList.remove('open');document.body.classList.remove('toc-open')}
 });
-function renderTiles(){
- const host=document.getElementById('tiles');host.innerHTML='';
- if(inlineEditing){
-  const tools=document.createElement('div');tools.className='toc-edit-tools';
-  tools.innerHTML='<button type="button" data-toc-act="add">＋ إضافة شريحة</button><button type="button" data-toc-act="undo">↶ تراجع</button><button type="button" data-toc-act="redo">↷ إعادة</button><span>اسحب البطاقات لتغيير ترتيب الشرائح، أو استخدم الأسهم</span>';
-  tools.addEventListener('click',ev=>{const a=ev.target.closest('[data-toc-act]')?.dataset.tocAct;if(!a)return;if(a==='add')window.SIYBContent.addSlideAfter(idx);if(a==='undo')window.SIYBContent.undo();if(a==='redo')window.SIYBContent.redo();});
-  host.appendChild(tools);
- }
- slides.forEach((s,i)=>{
-  const b=document.createElement('div');b.className='tile';b.draggable=inlineEditing;b.dataset.slideIndex=i;
-  b.innerHTML='<div class="tile-top"><small>'+String(i+1).padStart(2,'0')+' · '+esc(s.sec)+'</small><span class="tile-actions"><button type="button" data-act="up" title="نقل للأعلى">↑</button><button type="button" data-act="down" title="نقل للأسفل">↓</button><button type="button" data-act="copy" title="نسخ">＋</button><button type="button" data-act="delete" title="حذف">×</button></span></div><b>'+esc(s.title)+'</b><span class="tile-drag-hint">⠿ اسحب لإعادة الترتيب</span>';
-  b.addEventListener('click',ev=>{
-   const act=ev.target.closest('[data-act]')?.dataset.act;
-   if(act){ev.stopPropagation();if(act==='up')reorderSlide(i,i-1);if(act==='down')reorderSlide(i,i+1);if(act==='copy')window.SIYBContent.duplicateSlide(i);if(act==='delete'&&slides.length>1&&confirm('حذف هذه الشريحة؟ يمكنك التراجع.'))window.SIYBContent.deleteSlide(i);return;}
-   go(i);
-  });
-  b.addEventListener('dragstart',ev=>{if(!inlineEditing){ev.preventDefault();return;}ev.dataTransfer.setData('text/plain',String(i));ev.dataTransfer.effectAllowed='move';b.classList.add('dragging');});
-  b.addEventListener('dragend',()=>b.classList.remove('dragging'));
-  b.addEventListener('dragover',ev=>{if(inlineEditing){ev.preventDefault();b.classList.add('drag-over');}});
-  b.addEventListener('dragleave',()=>b.classList.remove('drag-over'));
-  b.addEventListener('drop',ev=>{if(!inlineEditing)return;ev.preventDefault();b.classList.remove('drag-over');const from=Number(ev.dataTransfer.getData('text/plain'));const to=Number(b.dataset.slideIndex);reorderSlide(from,to);});
-  host.appendChild(b);
- });
-}
+const presentationTOC=window.PresentationTOC.create({
+ getSlides:()=>slides,
+ getHost:()=>document.getElementById('tiles'),
+ isEditing:()=>inlineEditing,
+ getIndex:()=>idx,
+ escapeText:esc,
+ navigate:index=>go(index),
+ reorder:(from,to)=>reorderSlide(from,to),
+ getContent:()=>window.SIYBContent,
+ confirmDelete:message=>confirm(message)
+});
+function renderTiles(){return presentationTOC.render();}
 renderTiles();
 
 function calculate(){let a=+document.getElementById('direct').value||0,r=+document.getElementById('rate').value||0,b=a*r/100;document.getElementById('indirect').textContent=b.toFixed(2);document.getElementById('total').textContent=(a+b).toFixed(2);document.getElementById('explain').textContent=a.toFixed(2)+' × '+r.toFixed(2)+'% = '+b.toFixed(2)+'؛ الإجمالي = '+(a+b).toFixed(2)}
