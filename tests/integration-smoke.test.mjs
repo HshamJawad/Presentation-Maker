@@ -80,6 +80,36 @@ test("project manager migrates the current presentation and isolates project sna
   assert.equal(manager.getProjects().find((p) => p.id === created.id).name, "عرض تدريبي");
 });
 
+test("project manager restores the previously active project on startup", async () => {
+  const saved = {
+    version: 1,
+    activeProjectId: "project-saved",
+    projects: [
+      { id: "project-saved", name: "عرض محفوظ", createdAt: "2026-01-01", updatedAt: "2026-01-01", slideCount: 2, snapshot: { backup: JSON.stringify({ value: "saved active project" }) } }
+    ]
+  };
+  const memory = new Map([["presentation-maker-projects-v1", JSON.stringify(saved)]]);
+  const state = { value: "stale legacy state" };
+  const window = {
+    localStorage: {
+      getItem: (key) => memory.has(key) ? memory.get(key) : null,
+      setItem: (key, value) => memory.set(key, String(value))
+    },
+    dispatchEvent: () => true,
+    CustomEvent: class CustomEvent { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
+    PresentationProjectAdapter: {
+      capture: () => ({ backup: JSON.stringify({ value: state.value }) }),
+      createBlankSnapshot: () => ({ backup: JSON.stringify({ value: "blank" }) }),
+      restore: (snapshot) => { state.value = JSON.parse(snapshot.backup).value; },
+      slideCount: () => 1
+    }
+  };
+  const context = vm.createContext({ window, console, Date, Math, JSON });
+  vm.runInContext(await read("js/projects.js"), context, { filename: "projects.js" });
+  assert.equal(state.value, "saved active project");
+  assert.equal(window.PresentationProjects.getActiveProjectId(), "project-saved");
+});
+
 test("protected original reference retains its expected Git blob hash", async () => {
   const content = await read("reference/original-v112.html");
   const blob = createHash("sha1").update(`blob ${Buffer.byteLength(content)}\0`).update(content).digest("hex");
