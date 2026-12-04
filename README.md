@@ -17,6 +17,9 @@
 - **Stage 4F:** Extract the floating editor-toolbar portal, viewport positioning, and scroll/resize/fullscreen refresh lifecycle into `public/js/floating-tools.js`; toolbar creation, editing actions, and application state remain in `app.js`.
 - **Stage 4G1:** Extract the flowchart default data, node palette, and data normalization into `public/js/flowchart-model.js`; retain compatibility wrappers.
 - **Stage 4G2:** Extract SVG node/edge markup and rendering into `public/js/flowchart-svg.js`; inject escaping and current editor selection/drag state while retaining the `renderFlowchartSvg()` application wrapper.
+- **Stage 4G3:** Extract the interactive flowchart modal editor into `public/js/flowchart-editor.js` while preserving application compatibility functions.
+- **Stage 4H:** Extract transfer, import, export, and backup UI lifecycle into `public/js/transfer-backup.js` while preserving the existing `window.SIYBContent` data API.
+- **Stage 4I:** Extract the calculation engine, formalize classic-script dependency order, and add Node.js integration smoke tests.
 
 This is a gradual migration. Mutable slide state, rendering, editing, history, and flowchart logic remain in `public/js/app.js` until their boundaries can be extracted safely.
 
@@ -76,6 +79,14 @@ Both supplied files identify as Cairo Regular (weight 400).
 - `js/app.js` retains the application callbacks and all legacy content/state ownership; the original reference file remains untouched.
 - `js/app.js` and `public/js/app.js` must remain byte-identical.
 
-## Next stage
+## Phase 4I — dependency review and integration checks
 
-Phase 4I will review script dependencies and loading order, reduce the legacy application file through safe extraction/cleanup, and run integration checks. Preserve slide IDs, undo/redo snapshots, persistence payloads, the `window.SIYBContent` compatibility API, and the untouched original reference.
+- `public/js/calculation-engine.js` exposes the existing `window.SIYBCalculationEngine` API before `app.js` loads.
+- The redundant legacy calculator declaration was removed; the live calculator keeps the same calculation result and DOM feedback.
+- `npm test` runs built-in Node.js integration smoke tests without adding runtime dependencies.
+- GitHub Actions runs the smoke tests before the Vite production build.
+- `js/app.js` and `public/js/app.js` remain byte-identical classic scripts; `reference/original-v112.html` remains protected.
+
+## Final regression scope
+
+Run `npm test` and `npm run build`. Then complete the manual checks in `tests/regression-checklist.md`, especially slide editing, undo/redo, flowchart interactions, import/export, and reload persistence. Automated smoke tests do not replace browser-level acceptance testing.
