@@ -9,6 +9,11 @@ Compare the Vite application with `reference/original-v112.html`.
 - [ ] Navigation rejects invalid destinations without changing the active slide
 - [ ] TOC controller loads before app.js and exposes PresentationTOC.create
 - [ ] Editor zoom controller loads before app.js and exposes PresentationEditorZoom.create
+- [ ] Edit-mode controller loads before app.js and exposes PresentationEditMode.create
+- [ ] Edit/presentation mode buttons toggle the original body classes and toolbar visibility
+- [ ] Entering edit mode restores final numeric counter values and cancels pending sequence timers
+- [ ] Exiting edit mode closes the TOC and restores presentation-mode controls
+- [ ] Inline editing state remains available to keyboard, TOC, zoom, and content-editing handlers
 - [ ] Navigation clears pending sequence timers and resets destination sequence progress
 - [ ] Same-slide navigation retains its refresh behavior
 - [ ] Previous/Next buttons and sequence-step navigation remain functional

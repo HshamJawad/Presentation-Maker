@@ -281,26 +281,21 @@ function setEditorZoom(value){return presentationEditorZoom.set(value);}
 function editorZoomToolbarMarkup(){return presentationEditorZoom.markup();}
 function bindEditorZoomControls(){return presentationEditorZoom.bind();}
 
-function setInlineMode(on){
- if(on){
+const presentationEditMode=window.PresentationEditMode.create({
+ beforeEnable:()=>{
   stage.querySelectorAll('.counting-number').forEach(el=>{if(el.dataset.finalValue!==undefined)el.textContent=el.dataset.finalValue;});
   stage.querySelectorAll('.visual-counter-value').forEach(el=>{const target=el.dataset.counterTarget;if(target!==undefined){const number=el.querySelector('.visual-counter-number');if(number){const decimals=Math.max(0,Math.min(3,Number(el.dataset.counterDecimals)||0));number.textContent=(Number(target)||0).toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+(el.dataset.counterSuffix||'');}}});
- }
-
- if(siybSequenceTimer){clearTimeout(siybSequenceTimer);siybSequenceTimer=null;siybSequenceTimerToken++;}
- siybSequencePendingStep=null;
- inlineEditing=!!on;
- document.body.classList.toggle('inline-editing',inlineEditing);
- document.body.classList.toggle('edit-mode',inlineEditing);
- document.body.classList.toggle('presentation-mode',!inlineEditing);
- document.body.classList.remove('toc-open');
- toc.classList.remove('open');
- if(typeof renderTiles==='function')renderTiles();
- document.getElementById('inlineEditorBar').classList.toggle('visible',inlineEditing);
- document.getElementById('editorBtn').classList.toggle('active',inlineEditing);
- document.getElementById('presentationModeBtn').classList.toggle('active',!inlineEditing);
- draw();
-}
+ },
+ cancelSequence:()=>{
+  if(siybSequenceTimer){clearTimeout(siybSequenceTimer);siybSequenceTimer=null;siybSequenceTimerToken++;}
+  siybSequencePendingStep=null;
+ },
+ setEditing:value=>{inlineEditing=value;},
+ getTOC:()=>toc,
+ renderTiles:()=>{if(typeof renderTiles==='function')renderTiles();},
+ draw:()=>draw()
+});
+function setInlineMode(on){return presentationEditMode.setMode(on);}
 function updateInlinePath(index,path,value){rememberStructure();const updated=cloneContent(slides[index]);setEditorPath(updated,path,value);const root=path.split('.')[0];const result=window.SIYBContent.updateSlide(index,{[root]:updated[root]});if(!result.saved)showSiybToast('تعذر الحفظ المحلي',true);}
 function setEditorPath(target,path,value){const parts=path.split('.');let root=target;for(let i=0;i<parts.length-1;i++)root=root[Array.isArray(root)?Number(parts[i]):parts[i]];const last=parts[parts.length-1];root[Array.isArray(root)?Number(last):last]=value;}
 
