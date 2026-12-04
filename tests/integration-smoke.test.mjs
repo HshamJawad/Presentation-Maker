@@ -1,0 +1,123 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import vm from "node:vm";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (file) => readFile(path.join(root, file), "utf8");
+const scriptOrder = [
+  "storage.js", "slide-data.js", "history.js", "slide-state.js",
+  "slide-identity.js", "slide-collection.js", "slide-renderer.js",
+  "navigation.js", "toc.js", "editor-zoom.js", "edit-mode.js",
+  "floating-tools.js", "flowchart-model.js", "flowchart-svg.js",
+  "flowchart-editor.js", "transfer-backup.js", "calculation-engine.js", "app.js"
+];
+
+async function runtime() {
+  const window = {};
+  const context = vm.createContext({ window, console });
+  for (const file of scriptOrder.filter((name) => name !== "app.js")) {
+    vm.runInContext(await read(`js/${file}`), context, { filename: file });
+  }
+  return window;
+}
+
+test("classic runtime dependencies are ordered before app.js", async () => {
+  const html = await read("index.html");
+  const tags = [...html.matchAll(/<script\b[^>]*src=["']\.\/js\/([^"']+)["'][^>]*>/g)].map((m) => m[1]);
+  assert.deepEqual(tags, scriptOrder);
+  assert.equal((html.match(/<script\b[^>]*src=["']\.\/js\/app\.js["']/g) || []).length, 1);
+});
+
+test("source and public runtime mirrors are byte-identical", async () => {
+  for (const file of scriptOrder) assert.equal(await read(`js/${file}`), await read(`public/js/${file}`), file);
+});
+
+test("protected original reference retains its expected Git blob hash", async () => {
+  const content = await read("reference/original-v112.html");
+  const blob = createHash("sha1").update(`blob ${Buffer.byteLength(content)}\0`).update(content).digest("hex");
+  assert.equal(blob, "dfbc8a2f38cff70c7c0bcb030c00336bfa145715");
+});
+
+test("baseline slide data and identity helpers preserve the 39-slide baseline", async () => {
+  const w = await runtime();
+  assert.equal(w.PresentationSlideData.length, 39);
+  assert.equal(w.PresentationSlideData[0].kind, "cover");
+  assert.deepEqual(Array.from(w.PresentationSlideIdentity.createInitialIds(3)), ["slide-1", "slide-2", "slide-3"]);
+  assert.equal(w.PresentationSlideIdentity.nextAfter(["slide-1", "slide-9"], 40), 40);
+  assert.equal(w.PresentationSlideIdentity.isAligned(["slide-1"], 1), true);
+});
+
+test("slide collection operations keep IDs aligned and prevent removing the final slide", async () => {
+  const w = await runtime(), slides = [{ title: "A" }, { title: "B" }], ids = ["slide-1", "slide-2"];
+  w.PresentationSlideCollection.reorder(slides, ids, 0, 1);
+  assert.deepEqual(slides.map((s) => s.title), ["B", "A"]);
+  assert.deepEqual(ids, ["slide-2", "slide-1"]);
+  assert.throws(() => w.PresentationSlideCollection.remove(slides, ids, 9), RangeError);
+  w.PresentationSlideCollection.remove(slides, ids, 0);
+  assert.throws(() => w.PresentationSlideCollection.remove(slides, ids, 0), /At least one slide/);
+});
+
+test("history undo and redo preserve snapshots and configured limit", async () => {
+  const w = await runtime(); let value = 1;
+  const history = w.PresentationHistory.create({ limit: 2, capture: () => value, restore: (next) => { value = next; } });
+  history.remember(); value = 2;
+  assert.equal(history.undo(), true); assert.equal(value, 1);
+  assert.equal(history.redo(), true); assert.equal(value, 2);
+  assert.equal(history.getState().limit, 2);
+});
+
+test("slide-state codec preserves version-2 persistence and version-3 backup formats", async () => {
+  const w = await runtime(), state = { slides: [{ title: "A" }], slideIds: ["slide-1"], nextSlideId: 2 };
+  const persisted = JSON.parse(w.PresentationSlideStateCodec.encodePersisted(state));
+  assert.equal(persisted.version, 2);
+  assert.equal(w.PresentationSlideStateCodec.decodePersisted(JSON.stringify(persisted)).kind, "current");
+  const backup = JSON.parse(w.PresentationSlideStateCodec.encodeBackup(state, { logo: "x" }));
+  assert.equal(backup.version, 3);
+  assert.equal(backup.format, "SIYB-CONTENT-EDITS");
+  assert.equal(w.PresentationSlideStateCodec.validateBackup(backup), true);
+});
+
+test("navigation rejects invalid destinations and runs valid lifecycle callbacks", async () => {
+  const w = await runtime(); let index = 0; const calls = [];
+  const nav = w.PresentationNavigation.create({
+    getSlideCount: () => 3, getActiveIndex: () => index, setActiveIndex: (n) => { index = n; },
+    beforeNavigate: (e) => calls.push(["before", e.from, e.to]),
+    afterNavigate: (e) => calls.push(["after", e.from, e.to])
+  });
+  assert.equal(nav.go(-1), false); assert.equal(index, 0);
+  assert.equal(nav.go(2), true); assert.equal(index, 2);
+  assert.deepEqual(calls, [["before", 0, 2], ["after", 0, 2]]);
+});
+
+test("flowchart normalization and SVG rendering retain node and edge markup", async () => {
+  const w = await runtime();
+  const model = w.PresentationFlowchartModel.clean({
+    title: "Flow", nodes: [{ id: "a", type: "decision", text: "Proceed?", x: 20, y: 900 }, { id: "b", text: "Done" }],
+    edges: [{ from: "a", to: "b", label: "Yes" }, { from: "a", to: "missing" }]
+  });
+  assert.equal(model.nodes[0].x, 70); assert.equal(model.nodes[0].y, 650); assert.equal(model.edges.length, 1);
+  const svg = w.PresentationFlowchartSvg.create({ escapeHtml: (v) => String(v) }).renderSvg(model, true);
+  assert.match(svg, /flowchart-preview-svg/); assert.match(svg, /marker-end=/); assert.match(svg, /Proceed\?/);
+});
+
+test("calculation engine preserves arithmetic, rounding, and public API", async () => {
+  const w = await runtime();
+  assert.equal(typeof w.SIYBCalculationEngine.unitCost, "function");
+  const result = w.SIYBCalculationEngine.unitCost("100", "15");
+  assert.equal(result.direct, 100); assert.equal(result.indirect, 15); assert.equal(result.total, 115);
+  assert.match(result.formula, /100\.00 × 15\.00% = 15\.00/);
+  assert.equal(w.SIYBCalculationEngine.round2(1.005), 1.01);
+  assert.throws(() => w.SIYBCalculationEngine.unitCost(-1, 10), /غير سالبة/);
+});
+
+test("legacy app retains SIYBContent and delegates calculation to the extracted engine", async () => {
+  const app = await read("js/app.js");
+  assert.match(app, /window\.SIYBContent\s*=/);
+  assert.match(app, /window\.SIYBCalculationEngine\.unitCost/);
+  assert.doesNotMatch(app, /const SIYBCalculationEngine\s*=/);
+  assert.doesNotMatch(app, /function calculate\(\)\{let a=/);
+});
