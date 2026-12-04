@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#003951">
+<meta name="description" content="مركز مساعدة Presentation Maker: دليل استخدام المشاريع والشرائح والتحرير والتصدير.">
+<title>مركز المساعدة | Presentation Maker</title>
+<style>
+@font-face{font-family:Cairo;src:url("./src/font/Cairo-Regular.woff2") format("woff2"),url("./src/font/Cairo-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Cairo;src:url("./src/font/Cairo-Bold.woff2") format("woff2"),url("./src/font/Cairo-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+:root{font-family:Cairo,Tahoma,Arial,sans-serif;color:#173442;background:#f2f6f8;--navy:#003951;--cyan:#299fcb;--muted:#6d828c;--line:#dce7eb;--paper:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;line-height:1.85}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:10px max(20px,calc((100vw - 1120px)/2));background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--navy);font-weight:700;text-decoration:none;white-space:nowrap}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--navy);color:#fff;font-size:18px}.topbar small{color:var(--muted);font-size:12px}.back{margin-inline-start:auto;text-decoration:none;color:var(--navy);font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:9px;padding:6px 12px}
+.hero{background:linear-gradient(120deg,#003951,#07516d 65%,#1685a8);color:#fff;padding:42px 22px 38px}.hero-inner{max-width:1080px;margin:auto}.eyebrow{color:#a9dfef;font-size:12px;font-weight:700}.hero h1{font-size:clamp(26px,4vw,38px);margin:8px 0 5px}.hero p{margin:0;color:#d3e8ef;max-width:700px}
+.wrap{max-width:1080px;margin:28px auto;padding:0 20px 70px;display:grid;grid-template-columns:235px minmax(0,1fr);gap:22px;align-items:start}
+.toc{position:sticky;top:82px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 5px 18px #123b4a0a}.toc strong{display:block;color:var(--navy);margin-bottom:10px}.toc a{display:block;text-decoration:none;color:#526c78;font-size:13px;padding:6px 9px;border-radius:8px}.toc a:hover,.toc a.active{background:#e8f3f7;color:var(--navy);font-weight:700}
+.search{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;font-size:13px;margin-bottom:12px;outline:none}.search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #299fcb20}
+main{min-width:0}.section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:25px 28px;margin-bottom:16px;box-shadow:0 5px 18px #123b4a08;scroll-margin-top:82px}.section h2{font-size:20px;color:var(--navy);margin:0 0 13px;padding-bottom:10px;border-bottom:1px solid var(--line)}.section h3{font-size:15px;color:#07516d;margin:20px 0 6px}.section p{margin:7px 0 12px;color:#506773}.section ul,.section ol{padding-right:22px;margin:8px 0 14px;color:#506773}.section li{margin:5px 0}.tip{background:#eef7fa;border-right:4px solid var(--cyan);border-radius:8px;padding:11px 14px;margin:13px 0;color:#315968;font-size:13px}.warning{background:#fff8e8;border-right:4px solid #e2a13b;border-radius:8px;padding:11px 14px;margin:13px 0;color:#79551b;font-size:13px}.steps{display:grid;gap:9px}.step{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#f7fafb;border:1px solid #e6eef1;border-radius:9px}.num{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700}.step b{color:#294b5a}.step span{color:#617782;font-size:13px}
+kbd{display:inline-block;direction:ltr;padding:0 7px;border:1px solid #cbd8dd;border-bottom-width:2px;border-radius:5px;background:#f8fafb;color:#355260;font:12px/1.8 monospace}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feature{padding:13px;border:1px solid #e3ecef;border-radius:10px;background:#f9fbfc}.feature b{display:block;color:#07516d;margin-bottom:3px}.feature span{font-size:13px;color:#617782}
+.empty{display:none;text-align:center;color:var(--muted);padding:24px}.section[hidden]{display:none}
+footer{text-align:center;color:#81939b;font-size:12px;padding:18px;border-top:1px solid var(--line)}
+@media(max-width:760px){.wrap{grid-template-columns:1fr;margin-top:16px}.toc{position:static}.toc nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.section{padding:19px 17px}.hero{padding:32px 20px}.grid{grid-template-columns:1fr}.topbar{padding:9px 15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./index.html"><span class="mark">P</span><span>Presentation Maker</span></a><small>دليل الاستخدام</small><a class="back" href="./index.html">العودة إلى المحرر ←</a></header>
+<section class="hero"><div class="hero-inner"><div class="eyebrow">مركز المساعدة · دليل الاستخدام</div><h1>كيف نساعدك في إنشاء عروضك؟</h1><p>دليل عملي للتعرّف على مساحة العمل وإدارة المشاريع والشرائح وتحرير المحتوى واستخدام أدوات التصميم وحفظ أعمالك.</p></div></section>
+<div class="wrap">
+<aside class="toc"><strong>موضوعات الدليل</strong><input class="search" id="helpSearch" type="search" placeholder="ابحث في الدليل..." aria-label="ابحث في الدليل"><nav id="helpNav">
+<a href="#overview">نظرة عامة</a><a href="#projects">إدارة المشاريع</a><a href="#slides">إدارة الشرائح</a><a href="#editing">تحرير المحتوى</a><a href="#flowchart">المخططات الانسيابية</a><a href="#design">التصميم والهوية</a><a href="#transfer">التصدير والاستيراد</a><a href="#troubleshooting">حل المشكلات</a>
+</nav></aside>
+<main id="helpContent">
+<section class="section" id="overview"><h2>1. نظرة عامة</h2><p>Presentation Maker مساحة عمل لإنشاء العروض التقديمية وتحرير محتواها. تتكون الواجهة من شريط جانبي لإدارة المشاريع، ومنطقة لعرض الشريحة الحالية، وأدوات للتنقل والتحرير.</p><div class="grid"><div class="feature"><b>الشريط الجانبي</b><span>الوصول إلى المشاريع، إنشاء عرض جديد، وفتح فهرس الشرائح.</span></div><div class="feature"><b>منطقة العرض</b><span>مشاهدة الشريحة الحالية والتنقل بين الشرائح.</span></div><div class="feature"><b>أدوات التحرير</b><span>تعديل النصوص والعناصر وإدارة الشرائح.</span></div><div class="feature"><b>الإعدادات والنقل</b><span>تخصيص المظهر وتصدير التعديلات أو استيرادها.</span></div></div></section>
+<section class="section" id="projects"><h2>2. إدارة المشاريع</h2><p>يُعامل كل عرض على أنه مشروع مستقل. تظهر المشاريع في قائمة المشاريع داخل الشريط الجانبي.</p><h3>إنشاء مشروع جديد</h3><div class="steps"><div class="step"><b class="num">1</b><span>اضغط زر (+) بجانب عنوان «المشاريع».</span></div><div class="step"><b class="num">2</b><span>أدخل اسم المشروع في نافذة «عرض جديد».</span></div><div class="step"><b class="num">3</b><span>اضغط «إنشاء العرض». يفتح مشروع جديد يحتوي على شريحة فارغة واحدة.</span></div></div><h3>التبديل وإعادة التسمية</h3><ul><li>اضغط اسم أي مشروع في القائمة للانتقال إليه.</li><li>استخدم رمز القلم بجانب المشروع لتعديل اسمه.</li><li>يُحفظ محتوى كل مشروع وإعداداته محلياً على الجهاز، ويُستعاد المشروع عند العودة إليه.</li></ul><div class="tip">المشروع الحالي الذي كان موجوداً قبل إضافة إدارة المشاريع يظهر باسم «حساب التكاليف SYIB» مع الاحتفاظ بمحتواه.</div><div class="warning">حفظ المشاريع محلي على المتصفح والجهاز؛ لذلك لا يعني ذلك مزامنتها تلقائياً بين أجهزة مختلفة.</div></section>
+<section class="section" id="slides"><h2>3. إدارة الشرائح</h2><p>يمكن إدارة الشرائح من شريط التحرير داخل وضع التحرير، ومن فهرس العرض.</p><ul><li><b>＋ شريحة:</b> إضافة شريحة إلى العرض.</li><li><b>نسخ / لصق:</b> إنشاء نسخة من الشريحة الحالية ثم إدراج النسخة.</li><li><b>حذف:</b> حذف الشريحة الحالية. يحتفظ المحرر بحد أدنى شريحة واحدة.</li><li><b>ترتيب الشرائح:</b> فتح الفهرس لاختيار الشريحة وإعادة ترتيبها.</li><li><b>التراجع والإعادة:</b> الرجوع عن تغييرات بنية الشرائح أو إعادة تطبيقها.</li></ul><p>للتنقل بين الشرائح استخدم زري السابق والتالي أسفل منطقة العرض، أو افتح «الشرائح» من الشريط الجانبي ثم اختر الشريحة من الفهرس.</p></section>
+<section class="section" id="editing"><h2>4. تحرير المحتوى</h2><p>ابدأ بتفعيل وضع تحرير المحتوى من واجهة المحرر. عند ظهور شريط التحرير يمكنك تعديل العناصر المتاحة مباشرة داخل الشريحة.</p><ul><li>اضغط النص أو العنصر القابل للتحرير ثم أدخل التعديل.</li><li>استخدم زر «إنهاء التحرير» للعودة إلى عرض الشرائح.</li><li>استخدم «استعادة الشريحة» لإرجاع الشريحة الحالية إلى محتواها الأصلي.</li><li>استخدم «استعادة العرض بالكامل» لإرجاع العرض إلى المحتوى الأصلي؛ اقرأ رسالة التأكيد قبل المتابعة.</li></ul><div class="tip">يفضل تصدير نسخة من التعديلات قبل تنفيذ الاستعادة الكاملة.</div></section>
+<section class="section" id="flowchart"><h2>5. المخططات الانسيابية</h2><p>تدعم الأداة تحرير المخططات الانسيابية الموجودة ضمن الشرائح التي تحتوي عليها.</p><ul><li>حدد المخطط أو العنصر المطلوب لتحريره باستخدام أدوات المخطط الظاهرة بجانبه.</li><li>استخدم مقابض السحب لتحريك العناصر وإعادة ترتيبها ضمن مساحة المخطط.</li><li>استخدم أدوات الألوان والتنسيق المتاحة لتعديل مظهر العناصر.</li><li>تحقق من وضوح اتجاه الأسهم وتسميات الروابط بعد كل تعديل.</li></ul><div class="tip">قد تختلف أدوات التحرير الظاهرة حسب نوع المخطط والعنصر المحدد.</div></section>
+<section class="section" id="design"><h2>6. التصميم والهوية</h2><p>يمكن تخصيص مظهر العرض من زر «الإعدادات» في شريط التحرير.</p><ul><li>تعديل لوحة الألوان وخلفية الشرائح وألوان النصوص.</li><li>تعديل حجم الخط من الخيارات المتاحة.</li><li>تعديل بيانات الهوية مثل اسم الجهة والبرنامج والشعار من إعدادات الهوية.</li></ul><p>تُحفظ إعدادات التصميم والهوية ضمن المشروع النشط، وتعود عند فتح المشروع مرة أخرى.</p></section>
+<section class="section" id="transfer"><h2>7. التصدير والاستيراد والنسخ الاحتياطي</h2><h3>تصدير التعديلات</h3><p>من شريط تحرير المحتوى اختر «تصدير التعديلات JSON» لتنزيل ملف يتضمن بيانات التعديلات التي يدعمها تنسيق المحرر.</p><h3>استيراد ملف</h3><div class="steps"><div class="step"><b class="num">1</b><span>اختر «استيراد التعديلات» وحدد ملف JSON صادر من محرر متوافق.</span></div><div class="step"><b class="num">2</b><span>راجع رسالة التأكيد؛ فالاستيراد يستبدل التعديلات الحالية بالتعديلات الواردة في الملف.</span></div><div class="step"><b class="num">3</b><span>بعد نجاح الاستيراد، تحقق من الشرائح ومحتواها.</span></div></div><div class="warning">ملف تصدير التعديلات ليس نسخة احتياطية كاملة من جميع مشاريعك. احتفظ به في مكان آمن، ولا تستورد ملفاً غير موثوق.</div></section>
+<section class="section" id="troubleshooting"><h2>8. حل المشكلات الشائعة</h2><h3>لا يظهر المشروع أو لا تُحفظ التغييرات</h3><ul><li>تأكد من استخدام المتصفح نفسه والجهاز نفسه اللذين أنشأت عليهما المشروع.</li><li>تأكد من عدم استخدام وضع التصفح الخاص أو إعدادات تمسح بيانات المواقع تلقائياً.</li><li>لا تمسح بيانات الموقع أو مساحة التخزين المحلية قبل حفظ ملفات التصدير التي تحتاجها.</li></ul><h3>تعذر استيراد ملف</h3><ul><li>تحقق أن الملف بصيغة JSON وصادر من محرر متوافق.</li><li>لا تعدّل بنية الملف يدوياً؛ فقد يؤدي ذلك إلى رفضه.</li></ul><h3>الشريط الجانبي لا يظهر كما تتوقع</h3><ul><li>استخدم زر القائمة لفتح الشريط أو طيه.</li><li>على الهاتف، اضغط زر القائمة لفتح الشريط ثم اختر المشروع أو فهرس الشرائح.</li></ul><div class="tip">إذا استمرت المشكلة، سجّل الخطوات التي أدت إليها واحتفظ بنسخة من ملفات التصدير قبل إعادة تحميل الصفحة أو تغيير بيانات المتصفح.</div></section>
+<div class="empty" id="noResults">لا توجد موضوعات تطابق عبارة البحث.</div>
+</main>
+</div>
+<footer>Presentation Maker · مركز المساعدة</footer>
+<script>
+(function(){
+ const input=document.getElementById("helpSearch"),sections=[...document.querySelectorAll(".section")],links=[...document.querySelectorAll("#helpNav a")],empty=document.getElementById("noResults");
+ input.addEventListener("input",()=>{
+  const q=input.value.trim().toLocaleLowerCase("ar");let visible=0;
+  sections.forEach(section=>{const match=!q||section.textContent.toLocaleLowerCase("ar").includes(q);section.hidden=!match;if(match)visible++;});
+  links.forEach(link=>{const section=document.querySelector(link.getAttribute("href"));link.hidden=!!q&&(!section||section.hidden);});
+  empty.style.display=visible?"none":"block";
+ });
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{if(entry.isIntersecting){links.forEach(link=>link.classList.toggle("active",link.getAttribute("href")==="#"+entry.target.id));}});
+ },{rootMargin:"-20% 0px -65% 0px"});
+ sections.forEach(section=>observer.observe(section));
+})();
+</script>
+</body>
+</html>

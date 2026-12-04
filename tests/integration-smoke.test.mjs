@@ -110,6 +110,19 @@ test("project manager restores the previously active project on startup", async 
   assert.equal(window.PresentationProjects.getActiveProjectId(), "project-saved");
 });
 
+test("help center is linked from the sidebar and documents core workflows", async () => {
+  const sidebar = await read("js/sidebar.js");
+  const help = await read("help.html");
+  assert.match(sidebar, /href="\.\/help\.html"/);
+  assert.match(sidebar, /مركز المساعدة/);
+  for (const section of ["overview", "projects", "slides", "editing", "flowchart", "design", "transfer", "troubleshooting"]) {
+    assert.match(help, new RegExp('id="' + section + '"'));
+    assert.match(help, new RegExp('href="#' + section + '"'));
+  }
+  assert.match(help, /id="helpSearch"/);
+  assert.match(help, /IntersectionObserver/);
+});
+
 test("protected original reference retains its expected Git blob hash", async () => {
   const content = await read("reference/original-v112.html");
   const blob = createHash("sha1").update(`blob ${Buffer.byteLength(content)}\0`).update(content).digest("hex");
