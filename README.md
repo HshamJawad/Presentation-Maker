@@ -69,6 +69,13 @@ Both supplied files identify as Cairo Regular (weight 400).
 - The editor controller is loaded after the flowchart model/SVG renderer and before the application script.
 - The direct-on-slide flowchart interactions remain in the application layer in this stage to preserve their existing selection, branch, connector, drag, and toolbar behavior.
 
+## Phase 4H — transfer, import, export, and backup extraction
+
+- `public/js/transfer-backup.js` owns the user-triggered JSON export, file import, confirmation, status feedback, and file-input lifecycle.
+- The controller delegates data validation and mutation to the unchanged `window.SIYBContent.exportJSON()` and `window.SIYBContent.importJSON()` APIs.
+- `js/app.js` retains the application callbacks and all legacy content/state ownership; the original reference file remains untouched.
+- `js/app.js` and `public/js/app.js` must remain byte-identical.
+
 ## Next stage
 
-Continue with a focused extraction of remaining UI boundaries only after mapping their consumers and mutation paths. The TOC controller is presentation-only and delegates all state changes to the existing application APIs. Preserve slide IDs, undo/redo snapshots, persistence payloads, and the `window.SIYBContent` compatibility API.
+Phase 4I will review script dependencies and loading order, reduce the legacy application file through safe extraction/cleanup, and run integration checks. Preserve slide IDs, undo/redo snapshots, persistence payloads, the `window.SIYBContent` compatibility API, and the untouched original reference.
