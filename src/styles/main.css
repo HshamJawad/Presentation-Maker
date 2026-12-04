@@ -2877,55 +2877,66 @@ body.immersive-presentation .universal-content-tools{
   display:none!important;
 }
 
-/* Fullscreen is a dedicated floating control, independent of header flex layout. */
-#app>header{
-  padding-left:0!important;
-}
+/* Dedicated fullscreen control: outside header/backdrop-filter stacking context. */
 #fullBtn{
   position:fixed!important;
-  top:calc(env(safe-area-inset-top) + 12px)!important;
-  left:12px!important;
+  top:50%!important;
+  left:14px!important;
   right:auto!important;
   bottom:auto!important;
-  z-index:10050!important;
-  display:inline-flex!important;
+  transform:translateY(-50%)!important;
+  z-index:2147483000!important;
+  display:flex!important;
   align-items:center!important;
   justify-content:center!important;
-  width:44px!important;
-  min-width:44px!important;
-  height:44px!important;
+  width:48px!important;
+  min-width:48px!important;
+  height:48px!important;
   padding:0!important;
   margin:0!important;
-  border:1px solid #ffffff70!important;
-  border-radius:12px!important;
+  border:1px solid #ffffff90!important;
+  border-radius:14px!important;
   background:#003951!important;
   color:#fff!important;
-  box-shadow:0 4px 16px #00131e45!important;
-  transform:none!important;
-  overflow:hidden!important;
+  box-shadow:0 5px 20px #00131e70!important;
+  cursor:pointer!important;
+  overflow:visible!important;
   font-size:0!important;
   line-height:1!important;
-  cursor:pointer!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
 }
-#fullBtn::after{
-  content:"⛶";
-  font-size:25px;
-  line-height:1;
+/* Draw the fullscreen corners with CSS so the icon does not depend on font glyphs. */
+#fullBtn::before{
+  content:"";
+  display:block;
+  width:22px;
+  height:22px;
+  background:
+    linear-gradient(#fff,#fff) left top/9px 2px no-repeat,
+    linear-gradient(#fff,#fff) left top/2px 9px no-repeat,
+    linear-gradient(#fff,#fff) right top/9px 2px no-repeat,
+    linear-gradient(#fff,#fff) right top/2px 9px no-repeat,
+    linear-gradient(#fff,#fff) left bottom/9px 2px no-repeat,
+    linear-gradient(#fff,#fff) left bottom/2px 9px no-repeat,
+    linear-gradient(#fff,#fff) right bottom/9px 2px no-repeat,
+    linear-gradient(#fff,#fff) right bottom/2px 9px no-repeat;
 }
+#fullBtn::after{content:none!important}
 #fullBtn:hover{background:#07516d!important}
 #fullBtn:focus-visible{outline:3px solid #39b7df!important;outline-offset:3px}
 body.immersive-presentation #fullBtn{display:none!important}
 @media(max-width:760px){
   #fullBtn{
-    top:calc(env(safe-area-inset-top) + 8px)!important;
-    left:8px!important;
-    width:40px!important;
-    min-width:40px!important;
-    height:40px!important;
-    border-radius:10px!important;
+    top:auto!important;
+    bottom:92px!important;
+    left:10px!important;
+    width:42px!important;
+    min-width:42px!important;
+    height:42px!important;
+    transform:none!important;
+    border-radius:12px!important;
   }
-  #fullBtn::after{font-size:23px}
-}
-@media(prefers-reduced-motion:reduce){
-  body.immersive-presentation #stage{scroll-behavior:auto!important}
+  #fullBtn::before{width:20px;height:20px}
 }
