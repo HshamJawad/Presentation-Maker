@@ -288,23 +288,22 @@ test("fullscreen control uses a fixed floating position and remains reachable on
   assert.match(css, /body\.immersive-presentation #fullBtn\{display:none!important\}/);
 });
 
-test("fullscreen control is outside the header stacking context and has a CSS-drawn visible icon", async () => {
+test("fullscreen control is inside the centered header group with a CSS-drawn visible icon", async () => {
   const css = await read("src/styles/main.css");
   const app = await read("js/app.js");
   const html = await read("index.html");
   const headerStart = html.indexOf("<header>");
   const headerEnd = html.indexOf("</header>");
+  const groupStart = html.indexOf('id="headerActions"');
   const buttonAt = html.indexOf('id="fullBtn"');
-  assert.ok(buttonAt > headerEnd, "fullscreen button must be outside the filtered header");
-  assert.match(css, /#fullBtn\{[\s\S]*?position:fixed!important/);
-  assert.match(css, /z-index:2147483000!important/);
+  assert.ok(groupStart > headerStart && buttonAt > groupStart && buttonAt < headerEnd,
+    "fullscreen button must be inside the centered header action group");
+  assert.match(css, /#fullBtn\.fullscreen-top\{[\s\S]*?position:relative!important/);
   assert.match(css, /#fullBtn::before\{[\s\S]*?linear-gradient\(#fff,#fff\)/);
-  assert.match(css, /body\.immersive-presentation #fullBtn\{display:none!important\}/);
+  assert.match(css, /body\.immersive-presentation #headerActions\{display:none!important\}/);
   assert.match(app, /document\.getElementById\('fullBtn'\)\.onclick=async\(\)=>/);
   assert.match(app, /document\.documentElement\.requestFullscreen\(\)/);
 });
-
-
 test("header actions stay centered as one responsive group and fullscreen is inside the header", async () => {
   const html = await read("index.html");
   const css = await read("src/styles/main.css");
