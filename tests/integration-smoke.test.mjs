@@ -13,13 +13,13 @@ const scriptOrder = [
   "slide-identity.js", "slide-collection.js", "slide-renderer.js",
   "navigation.js", "toc.js", "editor-zoom.js", "edit-mode.js",
   "floating-tools.js", "flowchart-model.js", "flowchart-svg.js",
-  "flowchart-editor.js", "transfer-backup.js", "calculation-engine.js", "app.js", "sidebar.js"
+  "flowchart-editor.js", "transfer-backup.js", "calculation-engine.js", "app.js", "projects.js", "sidebar.js"
 ];
 
 async function runtime() {
   const window = {};
   const context = vm.createContext({ window, console });
-  for (const file of scriptOrder.filter((name) => name !== "app.js" && name !== "sidebar.js")) {
+  for (const file of scriptOrder.filter((name) => name !== "app.js" && name !== "projects.js" && name !== "sidebar.js")) {
     vm.runInContext(await read(`js/${file}`), context, { filename: file });
   }
   return window;
@@ -44,6 +44,70 @@ test("sidebar runtime script is valid JavaScript and loads after app.js", async 
   assert.ok(sidebarIndex > appIndex, "sidebar.js must load after app.js");
   const sidebar = await read("js/sidebar.js");
   assert.doesNotThrow(() => new vm.Script(sidebar));
+});
+
+test("project manager migrates the current presentation and isolates project snapshots", async () => {
+  const memory = new Map([["siyb-cost-content-edits-v1", "legacy-data"]]);
+  const state = { value: "existing presentation" };
+  const window = {
+    localStorage: {
+      getItem: (key) => memory.has(key) ? memory.get(key) : null,
+      setItem: (key, value) => memory.set(key, String(value))
+    },
+    dispatchEvent: () => true,
+    CustomEvent: class CustomEvent { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
+    PresentationProjectAdapter: {
+      capture: () => ({ backup: JSON.stringify({ value: state.value }) }),
+      createBlankSnapshot: () => ({ backup: JSON.stringify({ value: "blank" }) }),
+      restore: (snapshot) => { state.value = JSON.parse(snapshot.backup).value; },
+      slideCount: () => state.value === "blank" ? 1 : 39
+    }
+  };
+  const context = vm.createContext({ window, console, Date, Math, JSON });
+  vm.runInContext(await read("js/projects.js"), context, { filename: "projects.js" });
+  const manager = window.PresentationProjects;
+  assert.equal(manager.getProjects()[0].name, "حساب التكاليف SYIB");
+  assert.equal(memory.get("siyb-cost-content-edits-v1"), "legacy-data");
+  const created = manager.createProject("عرض جديد");
+  assert.equal(state.value, "blank");
+  state.value = "new project edits";
+  manager.syncActiveSnapshot();
+  manager.switchProject("project-siyb-costing");
+  assert.equal(state.value, "existing presentation");
+  manager.switchProject(created.id);
+  assert.equal(state.value, "new project edits");
+  manager.renameProject(created.id, "عرض تدريبي");
+  assert.equal(manager.getProjects().find((p) => p.id === created.id).name, "عرض تدريبي");
+});
+
+test("project manager restores the previously active project on startup", async () => {
+  const saved = {
+    version: 1,
+    activeProjectId: "project-saved",
+    projects: [
+      { id: "project-saved", name: "عرض محفوظ", createdAt: "2026-01-01", updatedAt: "2026-01-01", slideCount: 2, snapshot: { backup: JSON.stringify({ value: "saved active project" }) } }
+    ]
+  };
+  const memory = new Map([["presentation-maker-projects-v1", JSON.stringify(saved)]]);
+  const state = { value: "stale legacy state" };
+  const window = {
+    localStorage: {
+      getItem: (key) => memory.has(key) ? memory.get(key) : null,
+      setItem: (key, value) => memory.set(key, String(value))
+    },
+    dispatchEvent: () => true,
+    CustomEvent: class CustomEvent { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
+    PresentationProjectAdapter: {
+      capture: () => ({ backup: JSON.stringify({ value: state.value }) }),
+      createBlankSnapshot: () => ({ backup: JSON.stringify({ value: "blank" }) }),
+      restore: (snapshot) => { state.value = JSON.parse(snapshot.backup).value; },
+      slideCount: () => 1
+    }
+  };
+  const context = vm.createContext({ window, console, Date, Math, JSON });
+  vm.runInContext(await read("js/projects.js"), context, { filename: "projects.js" });
+  assert.equal(state.value, "saved active project");
+  assert.equal(window.PresentationProjects.getActiveProjectId(), "project-saved");
 });
 
 test("protected original reference retains its expected Git blob hash", async () => {

@@ -35,7 +35,7 @@ const structureHistory=window.PresentationHistory.create({
  }
 });
 function rememberStructure(){structureHistory.remember();}
-function persistStructure(){try{window.PresentationStorage.setItem(CONTENT_STORE_KEY,window.PresentationSlideStateCodec.encodePersisted({slides,slideIds,nextSlideId}));return true;}catch(e){console.warn(e);return false;}}
+function persistStructure(){try{window.PresentationStorage.setItem(CONTENT_STORE_KEY,window.PresentationSlideStateCodec.encodePersisted({slides,slideIds,nextSlideId}));if(window.PresentationProjects&&!window.PresentationProjects.isRestoring())window.PresentationProjects.syncActiveSnapshot();window.dispatchEvent(new CustomEvent('presentation:slides-changed'));return true;}catch(e){console.warn(e);return false;}}
 let contentEdits={};
 function contentFieldIsValid(original,key,value){
  const expected=original[key];
@@ -318,7 +318,7 @@ function applySiybBranding(save=true){
  if(org)org.textContent=siybBrandingSettings.organization||'';
  if(program)program.textContent=siybBrandingSettings.program||'';
  if(logo){logo.src=siybBrandingSettings.logo||SIYB_DEFAULT_BRANDING.logo;logo.alt='شعار '+(siybBrandingSettings.organization||'العرض');}
- if(save){try{window.PresentationStorage.setItem(SIYB_BRANDING_KEY,JSON.stringify(siybBrandingSettings));}catch(e){console.warn('Branding could not be saved',e);}}
+ if(save){try{window.PresentationStorage.setItem(SIYB_BRANDING_KEY,JSON.stringify(siybBrandingSettings));}catch(e){console.warn('Branding could not be saved',e);}if(window.PresentationProjects&&!window.PresentationProjects.isRestoring())window.PresentationProjects.syncActiveSnapshot();}
 }
 function loadSiybBranding(){
  try{const raw=window.PresentationStorage.getItem(SIYB_BRANDING_KEY);if(raw)siybBrandingSettings={...SIYB_DEFAULT_BRANDING,...JSON.parse(raw)};}catch(e){}
@@ -336,7 +336,8 @@ function readSiybLogoFile(file){
  });
 }
 
-let siybDesignSettings={palette:'current',background:'#F3F7F8',text:'#173442',chrome:'#002B40',chromeText:'#EEFAFF',navBackground:'#16465A',navText:'#FFFFFF',fontStep:0};
+const SIYB_DEFAULT_DESIGN_SETTINGS={palette:'current',background:'#F3F7F8',text:'#173442',chrome:'#002B40',chromeText:'#EEFAFF',navBackground:'#16465A',navText:'#FFFFFF',fontStep:0};
+let siybDesignSettings={...SIYB_DEFAULT_DESIGN_SETTINGS};
 function applySiybDesignSettings(save=true){
  const root=document.documentElement,settings=siybDesignSettings;
  root.style.setProperty('--paper',settings.background);
@@ -360,7 +361,7 @@ function applySiybDesignSettings(save=true){
   if(pal.paper)root.style.setProperty('--paper',settings.background||pal.paper);
   if(pal.ink)root.style.setProperty('--ink',settings.text||pal.ink);
  }
- if(save){try{window.PresentationStorage.setItem(SIYB_SETTINGS_KEY,JSON.stringify(settings));}catch(e){console.warn(e);}}
+ if(save){try{window.PresentationStorage.setItem(SIYB_SETTINGS_KEY,JSON.stringify(settings));}catch(e){console.warn(e);}if(window.PresentationProjects&&!window.PresentationProjects.isRestoring())window.PresentationProjects.syncActiveSnapshot();}
 }
 function loadSiybDesignSettings(){
  try{const raw=window.PresentationStorage.getItem(SIYB_SETTINGS_KEY);if(raw)siybDesignSettings={...siybDesignSettings,...JSON.parse(raw)};}catch(e){}
@@ -464,6 +465,40 @@ function fillSettingsModal(){
 }
 loadSiybDesignSettings();
 loadSiybBranding();
+
+/* Phase 2 — project snapshot adapter. Project metadata/storage lives in projects.js. */
+window.PresentationProjectAdapter=Object.freeze({
+ capture(){
+  return {
+   backup:window.SIYBContent.exportJSON(),
+   visualMeta:cloneContent(slideVisualMeta),
+   designSettings:cloneContent(siybDesignSettings),
+   activeIndex:idx
+  };
+ },
+ createBlankSnapshot(){
+  const blank={sec:'عرض جديد',title:'عرض جديد',kind:'blank',extraCards:[],extraPoints:[],extraImages:[]};
+  const backup=window.PresentationSlideStateCodec.encodeBackup({slides:[blank],slideIds:['slide-1'],nextSlideId:2},{...SIYB_DEFAULT_BRANDING});
+  return {backup,visualMeta:{'slide-1':{brand:null,stepFill:false,target:false}},designSettings:{...SIYB_DEFAULT_DESIGN_SETTINGS},activeIndex:0};
+ },
+ restore(snapshot){
+  if(!snapshot||typeof snapshot.backup!=='string')throw new TypeError('بيانات المشروع غير صالحة.');
+  const parsed=JSON.parse(snapshot.backup);
+  if(!window.PresentationSlideStateCodec.validateBackup(parsed))throw new Error('تعذر استعادة بيانات المشروع.');
+  window.SIYBContent.importJSON(parsed);
+  Object.keys(slideVisualMeta).forEach(key=>delete slideVisualMeta[key]);
+  Object.assign(slideVisualMeta,cloneContent(snapshot.visualMeta||{}));
+  siybDesignSettings={...SIYB_DEFAULT_DESIGN_SETTINGS,...cloneContent(snapshot.designSettings||{})};
+  applySiybDesignSettings(true);
+  idx=Math.max(0,Math.min(Number(snapshot.activeIndex)||0,slides.length-1));
+  structureHistory.clear();
+  animatedSlides.clear();
+  draw();
+  refreshAllTiles();
+  return true;
+ },
+ slideCount(){return slides.length;}
+});
 document.getElementById('visualSettingsBtn')?.addEventListener('click',openSiybSettings);
 
 document.getElementById('editorBtn').addEventListener('click',()=>{setInlineMode(true);renderTiles();});
