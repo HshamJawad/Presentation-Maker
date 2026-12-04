@@ -14,6 +14,10 @@ Compare the Vite application with `reference/original-v112.html`.
 - [ ] Baseline slide count remains 39 and order is unchanged
 - [ ] Existing `window.SIYBContent` API remains available
 - [ ] Add, duplicate, reorder, paste, and delete slides
+- [ ] Slide collection operations keep slide objects and IDs aligned
+- [ ] Deleting the final remaining slide is prevented
+- [ ] Invalid insertion/removal/duplication indexes are rejected safely
+- [ ] Reordering preserves the identity attached to each slide
 - [ ] Slide IDs remain stable through reorder and reload
 - [ ] New and duplicated slides receive unique sequential `slide-N` IDs
 - [ ] Invalid ID alignment is repaired without changing slide content
