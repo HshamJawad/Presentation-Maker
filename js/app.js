@@ -2188,36 +2188,13 @@ const presentationTOC=window.PresentationTOC.create({
 function renderTiles(){return presentationTOC.render();}
 renderTiles();
 
-function calculate(){let a=+document.getElementById('direct').value||0,r=+document.getElementById('rate').value||0,b=a*r/100;document.getElementById('indirect').textContent=b.toFixed(2);document.getElementById('total').textContent=(a+b).toFixed(2);document.getElementById('explain').textContent=a.toFixed(2)+' × '+r.toFixed(2)+'% = '+b.toFixed(2)+'؛ الإجمالي = '+(a+b).toFixed(2)}
-
-/* Phase 4 — calculation engine foundation and synchronized live calculator */
-const SIYBCalculationEngine=(()=>{
- const round2=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
- function unitCost(direct,loadingRate){
-  const a=Number(direct),r=Number(loadingRate);
-  if(!Number.isFinite(a)||!Number.isFinite(r)||a<0||r<0) throw new Error('أدخل قيماً رقمية صحيحة وغير سالبة.');
-  const indirect=round2(a*r/100);
-  return {direct:round2(a),loadingRate:r,indirect,total:round2(a+indirect),formula:`${a.toFixed(2)} × ${r.toFixed(2)}% = ${indirect.toFixed(2)}؛ الإجمالي = ${round2(a+indirect).toFixed(2)}`};
- }
- function syncGauge(root,value){
-  const wrap=root?.querySelector('.total-gauge-wrap'); if(!wrap||!Number.isFinite(Number(value)))return false;
-  const target=Math.max(0,Number(value)),max=Math.max(target,Number(wrap.dataset.gaugeMax)||target||1);
-  wrap.dataset.gaugeTarget=String(target);wrap.dataset.gaugeMax=String(max);
-  const decimals=2,suffix=wrap.dataset.gaugeSuffix||'',circ=2*Math.PI*70;
-  const valueNode=wrap.querySelector('.gauge-value'),arc=wrap.querySelector('.gauge-progress');
-  if(valueNode)valueNode.textContent=target.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+suffix;
-  if(arc){arc.style.strokeDasharray=String(circ);arc.style.strokeDashoffset=String(circ*(1-Math.min(1,target/max)));}
-  wrap.dataset.started='1';wrap.classList.add('is-running');return true;
- }
- return Object.freeze({unitCost,syncGauge,round2});
-})();
-window.SIYBCalculationEngine=SIYBCalculationEngine;
+/* Phase 4I — calculation engine is loaded as a dependency before the legacy app. */
 function calculate(){
  const direct=document.getElementById('direct'),rate=document.getElementById('rate');
  const indirect=document.getElementById('indirect'),total=document.getElementById('total'),explain=document.getElementById('explain');
  if(!direct||!rate||!indirect||!total||!explain)return null;
  try{
-  const result=SIYBCalculationEngine.unitCost(direct.value,rate.value);
+  const result=window.SIYBCalculationEngine.unitCost(direct.value,rate.value);
   indirect.textContent=result.indirect.toFixed(2);total.textContent=result.total.toFixed(2);explain.textContent=result.formula;
   indirect.dataset.calculatedValue=String(result.indirect);total.dataset.calculatedValue=String(result.total);
   explain.classList.remove('calc-error');return result;
