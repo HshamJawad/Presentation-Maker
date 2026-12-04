@@ -12,6 +12,7 @@
 - **Stage 4A:** Extract DOM slide-section construction into `public/js/slide-renderer.js`; navigation, active-slide state, editing, animation, and fit behavior remain in `app.js`.
 - **Stage 4B:** Extract destination validation and slide-change lifecycle into `public/js/navigation.js`; sequence progression, rendering, and UI controls remain application responsibilities.
 - **Stage 4C:** Extract Table of Contents rendering and tile interactions into `public/js/toc.js`; slide state, navigation, reorder operations, and mutations remain application responsibilities.
+- **Stage 4D:** Extract editor zoom state, toolbar markup, and zoom input/keyboard/wheel interactions into `public/js/editor-zoom.js`; slide rendering and floating-toolbar positioning remain application callbacks.
 
 This is a gradual migration. Mutable slide state, rendering, editing, history, and flowchart logic remain in `public/js/app.js` until their boundaries can be extracted safely.
 
