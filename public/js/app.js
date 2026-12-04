@@ -127,11 +127,11 @@ function refreshSlideIndex(index){
 window.SIYBContent={
  version:2,slideCount:()=>slides.length,getSlide:index=>cloneContent(slides[index]),getOriginalSlide:index=>cloneContent(originalSlides[index]),getAllSlides:()=>cloneContent(slides),
  updateSlide:(index,patch)=>{if(!slides[index])throw new RangeError('رقم الشريحة غير صحيح.');const clean={};for(const [key,value] of Object.entries(patch)){if(!(key in slides[index]))throw new Error('حقل غير معروف');if(Array.isArray(slides[index][key])!==Array.isArray(value))throw new TypeError('نوع البيانات غير متوافق');clean[key]=cloneContent(value);}Object.assign(slides[index],clean);const saved=persistContentEdits();refreshSlideIndex(index);return {saved,slide:cloneContent(slides[index])};},
- resetSlide:index=>{if(index<0||index>=slides.length)throw new RangeError('رقم الشريحة غير صحيح.');rememberStructure();if(index<originalSlides.length)slides[index]=cloneContent(originalSlides[index]);else{slides.splice(index,1);slideIds.splice(index,1);idx=Math.min(index,slides.length-1);}persistContentEdits();refreshAllTiles();draw();return {saved:true};},
+ resetSlide:index=>{if(index<0||index>=slides.length)throw new RangeError('رقم الشريحة غير صحيح.');rememberStructure();if(index<originalSlides.length)slides[index]=cloneContent(originalSlides[index]);else{window.PresentationSlideCollection.remove(slides,slideIds,index);idx=Math.min(index,slides.length-1);}persistContentEdits();refreshAllTiles();draw();return {saved:true};},
  resetAll:()=>{slides=cloneContent(originalSlides);slideIds=window.PresentationSlideIdentity.createInitialIds(slides.length);nextSlideId=40;try{window.PresentationStorage.removeItem(CONTENT_STORE_KEY);}catch(e){}structureHistory.clear();draw();refreshAllTiles();return true;},
  exportJSON:()=>window.PresentationSlideStateCodec.encodeBackup({slides,slideIds,nextSlideId},siybBrandingSettings),
  importJSON:json=>{const data=typeof json==='string'?JSON.parse(json):json;if(!window.PresentationSlideStateCodec.validateBackup(data))throw new Error('ملف التعديلات غير متوافق.');rememberStructure();slides=cloneContent(data.slides);slideIds=[...data.slideIds];nextSlideId=Number(data.nextSlideId)||40;const saved=persistContentEdits();if(data.branding&&typeof data.branding==='object'){siybBrandingSettings={...SIYB_DEFAULT_BRANDING,...data.branding};applySiybBranding(true);}draw();refreshAllTiles();return {saved,editedSlides:slides.length,brandingImported:!!data.branding};},
- addSlideAfter:index=>{rememberStructure();const fresh={sec:'قسم جديد',title:'شريحة جديدة',kind:'blank',extraCards:[],extraPoints:[],extraImages:[]};const allocatedId=window.PresentationSlideIdentity.allocate(nextSlideId);const id=allocatedId.id;nextSlideId=allocatedId.nextId;slides.splice(index+1,0,fresh);slideIds.splice(index+1,0,id);slideVisualMeta[id]={brand:null,stepFill:false,target:false};persistContentEdits();refreshAllTiles();idx=index+1;animatedSlides.clear();draw();return idx;},
+ addSlideAfter:index=>{rememberStructure();const fresh={sec:'قسم جديد',title:'شريحة جديدة',kind:'blank',extraCards:[],extraPoints:[],extraImages:[]};const allocatedId=window.PresentationSlideIdentity.allocate(nextSlideId);const id=allocatedId.id;nextSlideId=allocatedId.nextId;window.PresentationSlideCollection.insert(slides,slideIds,index+1,fresh,id);slideVisualMeta[id]={brand:null,stepFill:false,target:false};persistContentEdits();refreshAllTiles();idx=index+1;animatedSlides.clear();draw();return idx;},
  deleteSlide:index=>{if(slides.length<=1)throw new Error('لا يمكن حذف آخر شريحة.');rememberStructure();slides.splice(index,1);slideIds.splice(index,1);idx=Math.min(index,slides.length-1);animatedSlides.clear();persistContentEdits();refreshAllTiles();draw();return idx;},
  pasteCopiedSlide:index=>{
   if(!siybSlideClipboard)throw new Error('لا توجد شريحة منسوخة. انسخ شريحة أولاً.');
@@ -144,7 +144,7 @@ window.SIYBContent={
   persistContentEdits();refreshAllTiles();animatedSlides.clear();draw();
   return index;
  },
- duplicateSlide:index=>{rememberStructure();const allocatedId=window.PresentationSlideIdentity.allocate(nextSlideId);const copyId=allocatedId.id;nextSlideId=allocatedId.nextId;slides.splice(index+1,0,cloneContent(slides[index]));slideIds.splice(index+1,0,copyId);slideVisualMeta[copyId]=cloneContent(slideVisualMeta[slideIds[index]]||{brand:null,stepFill:false,target:false});persistContentEdits();refreshAllTiles();idx=index+1;animatedSlides.clear();draw();return idx;},
+ duplicateSlide:index=>{rememberStructure();const allocatedId=window.PresentationSlideIdentity.allocate(nextSlideId);const copyId=allocatedId.id;nextSlideId=allocatedId.nextId;window.PresentationSlideCollection.duplicate(slides,slideIds,index,cloneContent,copyId);slideVisualMeta[copyId]=cloneContent(slideVisualMeta[slideIds[index]]||{brand:null,stepFill:false,target:false});persistContentEdits();refreshAllTiles();idx=index+1;animatedSlides.clear();draw();return idx;},
  addCard:(index)=>{if(!slides[index])throw new RangeError('رقم الشريحة غير صحيح.');rememberStructure();const s=slides[index];if(s.kind==='cards'){s.cards.push([String(s.cards.length+1).padStart(2,'0'),'بطاقة جديدة','أضف وصف البطاقة هنا']);}else{if(!Array.isArray(s.extraCards))s.extraCards=[];s.extraCards.push(['','بطاقة جديدة','أضف وصف البطاقة هنا']);}persistContentEdits();draw();},
  setCardWidth:(index,cardIndex,width,isExtra=false)=>{if(!['half','full'].includes(width))throw new TypeError('عرض البطاقة غير صالح.');const s=slides[index];const list=isExtra?s?.extraCards:(s?.kind==='cards'?s.cards:null);if(!Array.isArray(list)||!list[cardIndex])throw new RangeError('البطاقة غير موجودة.');rememberStructure();list[cardIndex][3]=width==='full'?'full':'half';persistContentEdits();draw();return width;},
  deleteCard:(index,cardIndex)=>{if(slides[index]?.kind!=='cards'||slides[index].cards.length<=1)throw new Error('يجب أن تحتوي الشريحة على بطاقة واحدة على الأقل.');rememberStructure();slides[index].cards.splice(cardIndex,1);persistContentEdits();draw();},
@@ -246,8 +246,7 @@ const slideVisualMeta={};
 function reorderSlide(from,to){
  if(from===to||from<0||to<0||from>=slides.length||to>=slides.length)return false;
  rememberStructure();
- const [slide]=slides.splice(from,1);const [sid]=slideIds.splice(from,1);
- slides.splice(to,0,slide);slideIds.splice(to,0,sid);
+ if(!window.PresentationSlideCollection.reorder(slides,slideIds,from,to))return false;
  idx=to;animatedSlides.clear();persistContentEdits();refreshAllTiles();draw();return true;
 }
 
