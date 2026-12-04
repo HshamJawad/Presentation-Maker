@@ -273,80 +273,13 @@ function showSiybToast(message,isError=false){
  siybToastTimer=setTimeout(()=>toast.classList.remove('show'),3200);
 }
 
-let siybEditorZoom=1;
-const SIYB_EDITOR_ZOOM_MIN=0.65, SIYB_EDITOR_ZOOM_MAX=2.0, SIYB_EDITOR_ZOOM_STEP=0.1;
-function setEditorZoom(value){
- siybEditorZoom=Math.max(SIYB_EDITOR_ZOOM_MIN,Math.min(SIYB_EDITOR_ZOOM_MAX,Number(value)||1));
- document.documentElement.style.setProperty('--siyb-editor-zoom',String(siybEditorZoom));
- const valueNode=document.getElementById('editorZoomValue');
- const range=document.getElementById('editorZoomRange');
- if(valueNode)valueNode.textContent=Math.round(siybEditorZoom*100)+'%';
- if(range)range.value=String(Math.round(siybEditorZoom*100));
- const activeSlide=document.querySelector('#stage .slide.active');
- if(activeSlide){
-  activeSlide.style.setProperty('zoom',String(siybEditorZoom),'important');
-  activeSlide.style.setProperty('--siyb-editor-zoom',String(siybEditorZoom));
-  requestAnimationFrame(()=>positionFloatingToolbars(activeSlide));
- }
-}
-function editorZoomToolbarMarkup(){
- return `<div class="editor-zoom-toolbar" id="editorZoomToolbar" role="group" aria-label="تكبير مساحة التحرير">
-  <button type="button" data-editor-zoom="out" title="تصغير" aria-label="تصغير">−</button>
-  <span class="zoom-value" id="editorZoomValue">100%</span>
-  <input id="editorZoomRange" type="range" min="65" max="200" step="5" value="100" aria-label="مستوى التكبير">
-  <button type="button" data-editor-zoom="in" title="تكبير" aria-label="تكبير">＋</button>
-  <button type="button" data-editor-zoom="fit" title="إعادة التكبير إلى 100%" aria-label="إعادة التكبير إلى 100%">100%</button>
- </div>`;
-}
-
-let siybZoomEventsBound=false;
-function bindEditorZoomControls(){
- const toolbar=document.getElementById('editorZoomToolbar');
- if(toolbar)toolbar.dataset.bound='1';
- if(!siybZoomEventsBound){
-  siybZoomEventsBound=true;
-  // Delegation survives slide redraws and dynamically replaced toolbars.
-  document.addEventListener('click',event=>{
-   const button=event.target.closest?.('#editorZoomToolbar [data-editor-zoom]');
-   if(!button||!inlineEditing)return;
-   const action=button.dataset.editorZoom;
-   if(action==='in')setEditorZoom(siybEditorZoom+SIYB_EDITOR_ZOOM_STEP);
-   else if(action==='out')setEditorZoom(siybEditorZoom-SIYB_EDITOR_ZOOM_STEP);
-   else if(action==='fit')setEditorZoom(1);
-  },true);
-  document.addEventListener('input',event=>{
-   if(event.target?.id==='editorZoomRange'&&inlineEditing){
-    setEditorZoom(Number(event.target.value)/100);
-   }
-  },true);
-  document.addEventListener('change',event=>{
-   if(event.target?.id==='editorZoomRange'&&inlineEditing){
-    setEditorZoom(Number(event.target.value)/100);
-   }
-  },true);
-  // Capture before the browser handles Ctrl/Cmd + wheel as page zoom.
-  document.addEventListener('wheel',event=>{
-   if(!inlineEditing||!event.target.closest?.('#stage'))return;
-   if(!(event.ctrlKey||event.metaKey))return;
-   event.preventDefault();
-   event.stopPropagation();
-   setEditorZoom(siybEditorZoom+(event.deltaY<0?0.05:-0.05));
-  },{capture:true,passive:false});
-  document.addEventListener('keydown',event=>{
-   if(!inlineEditing||!(event.ctrlKey||event.metaKey))return;
-   const active=document.activeElement;
-   if(active&&(active.matches('input,textarea,select,[contenteditable="true"]')))return;
-   if(event.key==='+'||event.key==='='||event.key==='Add'){
-    event.preventDefault();setEditorZoom(siybEditorZoom+SIYB_EDITOR_ZOOM_STEP);
-   }else if(event.key==='-'||event.key==='_'||event.key==='Subtract'){
-    event.preventDefault();setEditorZoom(siybEditorZoom-SIYB_EDITOR_ZOOM_STEP);
-   }else if(event.key==='0'){
-    event.preventDefault();setEditorZoom(1);
-   }
-  },true);
- }
- setEditorZoom(siybEditorZoom);
-}
+const presentationEditorZoom=window.PresentationEditorZoom.create({
+ isEditing:()=>inlineEditing,
+ reposition:slide=>positionFloatingToolbars(slide)
+});
+function setEditorZoom(value){return presentationEditorZoom.set(value);}
+function editorZoomToolbarMarkup(){return presentationEditorZoom.markup();}
+function bindEditorZoomControls(){return presentationEditorZoom.bind();}
 
 function setInlineMode(on){
  if(on){
@@ -1554,7 +1487,7 @@ function fitActiveSlide(){
    content.style.maxHeight='none';
    content.style.overflow='visible';
   }
-  slide.style.setProperty('--siyb-editor-zoom',String(siybEditorZoom));
+  slide.style.setProperty('--siyb-editor-zoom',String(presentationEditorZoom.getZoom()));
   return;
  }
  if(!slide)return;
