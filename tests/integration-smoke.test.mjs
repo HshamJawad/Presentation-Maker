@@ -56,7 +56,7 @@ test("slide collection operations keep IDs aligned and prevent removing the fina
   w.PresentationSlideCollection.reorder(slides, ids, 0, 1);
   assert.deepEqual(slides.map((s) => s.title), ["B", "A"]);
   assert.deepEqual(ids, ["slide-2", "slide-1"]);
-  assert.throws(() => w.PresentationSlideCollection.remove(slides, ids, 9), RangeError);
+  assert.throws(() => w.PresentationSlideCollection.remove(slides, ids, 9), (error) => error?.name === "RangeError");
   w.PresentationSlideCollection.remove(slides, ids, 0);
   assert.throws(() => w.PresentationSlideCollection.remove(slides, ids, 0), /At least one slide/);
 });
