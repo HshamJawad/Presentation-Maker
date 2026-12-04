@@ -8,6 +8,7 @@ Compare the Vite application with `reference/original-v112.html`.
 - [ ] Slide navigation and index
 - [ ] Navigation rejects invalid destinations without changing the active slide
 - [ ] TOC controller loads before app.js and exposes PresentationTOC.create
+- [ ] Editor zoom controller loads before app.js and exposes PresentationEditorZoom.create
 - [ ] Navigation clears pending sequence timers and resets destination sequence progress
 - [ ] Same-slide navigation retains its refresh behavior
 - [ ] Previous/Next buttons and sequence-step navigation remain functional
