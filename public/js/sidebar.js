@@ -55,7 +55,8 @@
   });
  }
  const KEY="presentation-maker-sidebar-collapsed-v1";
- const mobile=()=>window.matchMedia("(max-width: 760px)").matches;let collapsed=false;try{collapsed=localStorage.getItem(KEY)==="1"}catch(_){}\n hamburger.setAttribute("aria-expanded",String(!mobile()&&!collapsed));hamburger.setAttribute("aria-label",mobile()?"فتح القائمة الجانبية":(collapsed?"فتح الشريط الجانبي":"طي الشريط الجانبي"));
+ const mobile=()=>window.matchMedia("(max-width: 760px)").matches;let collapsed=false;try{collapsed=localStorage.getItem(KEY)==="1"}catch(_){}
+ hamburger.setAttribute("aria-expanded",String(!mobile()&&!collapsed));hamburger.setAttribute("aria-label",mobile()?"فتح القائمة الجانبية":(collapsed?"فتح الشريط الجانبي":"طي الشريط الجانبي"));
  const closeMobile=()=>{sidebar.classList.remove("is-mobile-open");overlay.hidden=true;hamburger.setAttribute("aria-expanded",String(!mobile()&&!collapsed));hamburger.setAttribute("aria-label",mobile()?"فتح القائمة الجانبية":(collapsed?"فتح الشريط الجانبي":"طي الشريط الجانبي"))};
  const toggle=()=>{if(mobile()){const open=sidebar.classList.toggle("is-mobile-open");overlay.hidden=!open;hamburger.setAttribute("aria-expanded",String(open));hamburger.setAttribute("aria-label",open?"إغلاق القائمة الجانبية":"فتح القائمة الجانبية")}else{collapsed=!collapsed;document.body.classList.toggle("pm-sidebar-collapsed",collapsed);hamburger.setAttribute("aria-expanded",String(!collapsed));hamburger.setAttribute("aria-label",collapsed?"فتح الشريط الجانبي":"طي الشريط الجانبي");try{localStorage.setItem(KEY,collapsed?"1":"0")}catch(_){}}};
  document.body.classList.toggle("pm-sidebar-collapsed",collapsed);hamburger.addEventListener("click",toggle);document.getElementById("pmCollapse").addEventListener("click",toggle);overlay.addEventListener("click",closeMobile);

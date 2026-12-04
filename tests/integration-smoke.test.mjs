@@ -240,3 +240,9 @@ test("project dialog and help shortcut remain usable in constrained layouts", as
   assert.match(css, /body\.pm-sidebar-collapsed \.pm-help-link/);
   assert.match(sidebar, /href="\.\/help\.html"/);
 });
+
+test("sidebar source contains no escaped newline outside JavaScript strings", async () => {
+  const sidebar = await read("js/sidebar.js");
+  assert.doesNotMatch(sidebar, /\\\\n\\s*hamburger\\.setAttribute/);
+  assert.equal(sidebar, await read("public/js/sidebar.js"));
+});
