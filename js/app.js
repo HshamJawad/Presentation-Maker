@@ -35,7 +35,7 @@ const structureHistory=window.PresentationHistory.create({
  }
 });
 function rememberStructure(){structureHistory.remember();}
-function persistStructure(){try{window.PresentationStorage.setItem(CONTENT_STORE_KEY,JSON.stringify({version:2,slides,slideIds,nextSlideId}));return true;}catch(e){console.warn(e);return false;}}
+function persistStructure(){try{window.PresentationStorage.setItem(CONTENT_STORE_KEY,window.PresentationSlideStateCodec.encodePersisted({slides,slideIds,nextSlideId}));return true;}catch(e){console.warn(e);return false;}}
 let contentEdits={};
 function contentFieldIsValid(original,key,value){
  const expected=original[key];
@@ -63,16 +63,19 @@ function persistContentEdits(){return persistStructure();}
 
 function loadContentEdits(){
  try{
-  const raw=window.PresentationStorage.getItem(CONTENT_STORE_KEY);if(!raw)return;
-  const parsed=JSON.parse(raw);
-  if(parsed?.version===2&&Array.isArray(parsed.slides)&&Array.isArray(parsed.slideIds)&&parsed.slides.length>0&&parsed.slides.length===parsed.slideIds.length&&parsed.slides.every(slide=>slide&&typeof slide==='object'&&!Array.isArray(slide))&&parsed.slideIds.every(id=>typeof id==='string'&&id.length>0)){
-   slides=cloneContent(parsed.slides);slideIds=[...parsed.slideIds];nextSlideId=Number(parsed.nextSlideId)||40;return;
+  const raw=window.PresentationStorage.getItem(CONTENT_STORE_KEY);
+  const decoded=window.PresentationSlideStateCodec.decodePersisted(raw);
+  if(decoded.kind==='empty')return;
+  if(decoded.kind==='current'){
+   const state=decoded.state;slides=cloneContent(state.slides);slideIds=[...state.slideIds];nextSlideId=Number(state.nextSlideId)||40;return;
   }
-  if(parsed?.version===2){
+  if(decoded.kind==='invalid'){
    console.warn('[PresentationMaker] Ignored invalid saved slide state; using the original slide data. The saved localStorage value was left untouched.');
+   return;
   }
-  // Backward compatibility with Phase 1–4 content-only backups.
-  if(parsed?.version===CONTENT_SCHEMA_VERSION&&parsed.edits&&typeof parsed.edits==='object'){
+  if(decoded.kind==='legacy'){
+   const parsed=decoded.state;
+   // Backward compatibility with Phase 1–4 content-only backups.
    for(const [key,patch] of Object.entries(parsed.edits)){const i=Number(key);if(i>=0&&i<slides.length){try{const clean=sanitizeSlidePatch(i,patch);Object.assign(slides[i],clean);}catch(e){console.warn(e);}}}
   }
  }catch(error){console.warn('Could not load SIYB content data.',error);}
@@ -126,8 +129,8 @@ window.SIYBContent={
  updateSlide:(index,patch)=>{if(!slides[index])throw new RangeError('رقم الشريحة غير صحيح.');const clean={};for(const [key,value] of Object.entries(patch)){if(!(key in slides[index]))throw new Error('حقل غير معروف');if(Array.isArray(slides[index][key])!==Array.isArray(value))throw new TypeError('نوع البيانات غير متوافق');clean[key]=cloneContent(value);}Object.assign(slides[index],clean);const saved=persistContentEdits();refreshSlideIndex(index);return {saved,slide:cloneContent(slides[index])};},
  resetSlide:index=>{if(index<0||index>=slides.length)throw new RangeError('رقم الشريحة غير صحيح.');rememberStructure();if(index<originalSlides.length)slides[index]=cloneContent(originalSlides[index]);else{slides.splice(index,1);slideIds.splice(index,1);idx=Math.min(index,slides.length-1);}persistContentEdits();refreshAllTiles();draw();return {saved:true};},
  resetAll:()=>{slides=cloneContent(originalSlides);slideIds=slides.map((_,i)=>`slide-${i+1}`);nextSlideId=40;try{window.PresentationStorage.removeItem(CONTENT_STORE_KEY);}catch(e){}structureHistory.clear();draw();refreshAllTiles();return true;},
- exportJSON:()=>JSON.stringify({format:'SIYB-CONTENT-EDITS',version:3,slides,slideIds,nextSlideId,branding:siybBrandingSettings},null,2),
- importJSON:json=>{const data=typeof json==='string'?JSON.parse(json):json;if(!data||data.format!=='SIYB-CONTENT-EDITS'||!Array.isArray(data.slides)||!Array.isArray(data.slideIds)||data.slides.length!==data.slideIds.length||data.slides.length<1||data.slides.length>200)throw new Error('ملف التعديلات غير متوافق.');rememberStructure();slides=cloneContent(data.slides);slideIds=[...data.slideIds];nextSlideId=Number(data.nextSlideId)||40;const saved=persistContentEdits();if(data.branding&&typeof data.branding==='object'){siybBrandingSettings={...SIYB_DEFAULT_BRANDING,...data.branding};applySiybBranding(true);}draw();refreshAllTiles();return {saved,editedSlides:slides.length,brandingImported:!!data.branding};},
+ exportJSON:()=>window.PresentationSlideStateCodec.encodeBackup({slides,slideIds,nextSlideId},siybBrandingSettings),
+ importJSON:json=>{const data=typeof json==='string'?JSON.parse(json):json;if(!window.PresentationSlideStateCodec.validateBackup(data))throw new Error('ملف التعديلات غير متوافق.');rememberStructure();slides=cloneContent(data.slides);slideIds=[...data.slideIds];nextSlideId=Number(data.nextSlideId)||40;const saved=persistContentEdits();if(data.branding&&typeof data.branding==='object'){siybBrandingSettings={...SIYB_DEFAULT_BRANDING,...data.branding};applySiybBranding(true);}draw();refreshAllTiles();return {saved,editedSlides:slides.length,brandingImported:!!data.branding};},
  addSlideAfter:index=>{rememberStructure();const fresh={sec:'قسم جديد',title:'شريحة جديدة',kind:'blank',extraCards:[],extraPoints:[],extraImages:[]};const id='slide-'+nextSlideId++;slides.splice(index+1,0,fresh);slideIds.splice(index+1,0,id);slideVisualMeta[id]={brand:null,stepFill:false,target:false};persistContentEdits();refreshAllTiles();idx=index+1;animatedSlides.clear();draw();return idx;},
  deleteSlide:index=>{if(slides.length<=1)throw new Error('لا يمكن حذف آخر شريحة.');rememberStructure();slides.splice(index,1);slideIds.splice(index,1);idx=Math.min(index,slides.length-1);animatedSlides.clear();persistContentEdits();refreshAllTiles();draw();return idx;},
  pasteCopiedSlide:index=>{
