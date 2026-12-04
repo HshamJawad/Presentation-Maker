@@ -2877,34 +2877,54 @@ body.immersive-presentation .universal-content-tools{
   display:none!important;
 }
 
-/* Keep fullscreen accessible at the physical left edge of the header. */
+/* Fullscreen is a dedicated floating control, independent of header flex layout. */
 #app>header{
-  position:relative!important;
-  padding-left:126px!important;
-  overflow:visible!important;
+  padding-left:0!important;
 }
 #fullBtn{
-  position:absolute!important;
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top) + 12px)!important;
   left:12px!important;
   right:auto!important;
-  top:50%!important;
-  transform:translateY(-50%)!important;
-  z-index:6!important;
-  flex:0 0 auto!important;
-  white-space:nowrap!important;
+  bottom:auto!important;
+  z-index:10050!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:44px!important;
+  min-width:44px!important;
+  height:44px!important;
+  padding:0!important;
+  margin:0!important;
+  border:1px solid #ffffff70!important;
+  border-radius:12px!important;
+  background:#003951!important;
+  color:#fff!important;
+  box-shadow:0 4px 16px #00131e45!important;
+  transform:none!important;
+  overflow:hidden!important;
+  font-size:0!important;
+  line-height:1!important;
+  cursor:pointer!important;
 }
+#fullBtn::after{
+  content:"⛶";
+  font-size:25px;
+  line-height:1;
+}
+#fullBtn:hover{background:#07516d!important}
+#fullBtn:focus-visible{outline:3px solid #39b7df!important;outline-offset:3px}
+body.immersive-presentation #fullBtn{display:none!important}
 @media(max-width:760px){
-  #app>header{padding-left:54px!important}
   #fullBtn{
-    left:7px!important;
-    width:38px!important;
-    min-width:38px!important;
-    height:38px!important;
-    padding:0!important;
-    overflow:hidden!important;
-    font-size:0!important;
+    top:calc(env(safe-area-inset-top) + 8px)!important;
+    left:8px!important;
+    width:40px!important;
+    min-width:40px!important;
+    height:40px!important;
+    border-radius:10px!important;
   }
-  #fullBtn::after{content:"⛶";font-size:22px;line-height:1}
+  #fullBtn::after{font-size:23px}
 }
 @media(prefers-reduced-motion:reduce){
   body.immersive-presentation #stage{scroll-behavior:auto!important}

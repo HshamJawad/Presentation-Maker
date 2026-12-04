@@ -2213,7 +2213,20 @@ document.getElementById('tocBtn').onclick=()=>{
   const active=stage.querySelector('.slide.active');
   if(active)requestAnimationFrame(()=>positionFloatingToolbars(active));
  }
-};document.getElementById('fullBtn').onclick=()=>{if(inlineEditing)return;document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();};
+};document.getElementById('fullBtn').onclick=async()=>{
+ const button=document.getElementById('fullBtn');
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen?.();
+  }else if(document.documentElement.requestFullscreen){
+   await document.documentElement.requestFullscreen();
+  }else{
+   showSiybToast('ملء الشاشة غير مدعوم في هذا المتصفح',true);
+  }
+ }catch(error){
+  showSiybToast('تعذر تفعيل ملء الشاشة؛ تحقق من أذونات المتصفح',true);
+ }
+};
 document.addEventListener('keydown',e=>{
  // Never hijack keystrokes while a field, control, or modal owns keyboard focus.
  // In particular, Space must remain a normal character in the new-project name.
