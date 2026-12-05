@@ -3113,7 +3113,7 @@ body.inline-editing #editorZoomHost .editor-zoom-toolbar input[type=range]{
  body.inline-editing #editorZoomHost .editor-zoom-toolbar .zoom-value{
   flex-basis:36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;
  }
- body.inline-editing #editorZoomHost .editor-zoom-toolbar input[type=range){
+ body.inline-editing #editorZoomHost .editor-zoom-toolbar input[type=range]{
   flex-basis:52px!important;width:52px!important;min-width:42px!important;max-width:52px!important;
  }
 }
