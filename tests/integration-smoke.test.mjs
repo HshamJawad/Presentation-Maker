@@ -173,11 +173,13 @@ test("navigation rejects invalid destinations and runs valid lifecycle callbacks
   const nav = w.PresentationNavigation.create({
     getSlideCount: () => 3, getActiveIndex: () => index, setActiveIndex: (n) => { index = n; },
     beforeNavigate: (e) => calls.push(["before", e.from, e.to]),
-    afterNavigate: (e) => calls.push(["after", e.from, e.to])
+    afterNavigate: (e) => calls.push(["after", e.from, e.to]),
+    onBoundary: (e) => calls.push(["boundary", e.from, e.to, e.direction, e.count])
   });
   assert.equal(nav.go(-1), false); assert.equal(index, 0);
   assert.equal(nav.go(2), true); assert.equal(index, 2);
-  assert.deepEqual(calls, [["before", 0, 2], ["after", 0, 2]]);
+  assert.equal(nav.go(3), false); assert.equal(index, 2);
+  assert.deepEqual(calls, [["boundary", 0, -1, -1, 3], ["before", 0, 2], ["after", 0, 2], ["boundary", 2, 3, 1, 3]]);
 });
 
 test("flowchart normalization and SVG rendering retain node and edge markup", async () => {
