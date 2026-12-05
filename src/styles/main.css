@@ -3192,3 +3192,16 @@ body.inline-editing #editorZoomHost .editor-zoom-toolbar input[type=range]{
   flex-basis:34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
  }
 }
+
+/* Neutralize legacy floating fullscreen offsets while the button is in the compact header. */
+@media(max-width:760px){
+ #headerActions>#fullBtn.fullscreen-top{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  left:auto!important;
+  transform:none!important;
+ }
+}
