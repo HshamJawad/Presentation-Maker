@@ -266,26 +266,42 @@ test("sidebar-aware chrome keeps the fullscreen button and management toolbar in
 });
 
 
-test("presentation mode provides an immersive slides-only view with Escape exit", async () => {
+test("single start-presentation action enters fullscreen and restores the previous editing state on exit", async () => {
   const app = await read("js/app.js");
+  const html = await read("index.html");
   const css = await read("src/styles/main.css");
-  assert.match(app, /document\.body\.classList\.add\('immersive-presentation'\)/);
+  assert.doesNotMatch(html, /id="presentationModeBtn"/);
+  assert.match(html, /id="fullBtn"[^>]*aria-label="بدء العرض بملء الشاشة"/);
+  assert.match(app, /presentationWasInlineEditing=inlineEditing/);
+  assert.match(app, /document\.documentElement\.requestFullscreen\(\)/);
+  assert.match(app, /document\.addEventListener\('fullscreenchange'/);
   assert.match(app, /e\.key==='Escape'&&exitImmersivePresentation\(\)/);
-  assert.match(app, /document\.body\.classList\.remove\('immersive-presentation'\)/);
+  assert.match(app, /setInlineMode\(presentationWasInlineEditing\)/);
   assert.match(css, /body\.immersive-presentation #app>header/);
   assert.match(css, /body\.immersive-presentation #pmSidebar/);
-  assert.match(css, /body\.immersive-presentation #app>footer/);
-  assert.match(css, /body\.immersive-presentation #stage\{[\s\S]*?inset:0!important/);
+  assert.match(css, /body\.immersive-presentation #stage\{[\s\S]*?bottom:76px!important/);
+  assert.match(css, /body\.immersive-presentation #app>footer\{[\s\S]*?display:flex!important/);
+  assert.match(css, /body\.immersive-presentation #pmSidebarOverlay/);
 });
 
-test("fullscreen control uses a fixed floating position and remains reachable on mobile", async () => {
+test("presentation navigation remains visible with previous, next, counter and progress in fullscreen", async () => {
+  const html = await read("index.html");
   const css = await read("src/styles/main.css");
-  assert.match(css, /#fullBtn\{[\s\S]*?position:fixed!important/);
-  assert.match(css, /left:14px!important/);
-  assert.match(css, /width:48px!important/);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#fullBtn\{[\s\S]*?bottom:92px!important/);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#fullBtn\{[\s\S]*?width:42px!important/);
-  assert.match(css, /body\.immersive-presentation #fullBtn\{display:none!important\}/);
+  assert.match(html, /<footer>[\s\S]*?id="prev"[\s\S]*?id="progressWrap"[\s\S]*?id="counter"[\s\S]*?id="next"[\s\S]*?<\/footer>/);
+  assert.match(css, /body\.immersive-presentation #app>footer \.nav/);
+  assert.match(css, /body\.immersive-presentation #app>footer #progressWrap/);
+  assert.match(css, /body\.immersive-presentation #app>footer #counter/);
+});
+
+test("start-presentation control stays in the centered header and is hidden with the header during presentation", async () => {
+  const css = await read("src/styles/main.css");
+  const html = await read("index.html");
+  const groupStart = html.indexOf('id="headerActions"');
+  const buttonAt = html.indexOf('id="fullBtn"');
+  const headerEnd = html.indexOf("</header>");
+  assert.ok(buttonAt > groupStart && buttonAt < headerEnd);
+  assert.match(css, /#fullBtn\.fullscreen-top\{[\s\S]*?position:relative!important/);
+  assert.match(css, /body\.immersive-presentation #app>header/);
 });
 
 test("fullscreen control is inside the centered header group with a CSS-drawn visible icon", async () => {
