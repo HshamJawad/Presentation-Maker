@@ -1934,8 +1934,17 @@ function updateSiybSequenceNavigationState(){
  const sequenceActive=!!(isSiybSequenceEnabled(slide)&&!inlineEditing);
  const count=sequenceActive?getSiybSequenceGroups(slide,active).length:0;
  const progress=sequenceActive?Math.max(0,Math.min(count,Number(siybSequenceProgress[id])||0)):0;
- document.getElementById('prev').disabled=idx===0&&!(sequenceActive&&progress>0);
- document.getElementById('next').disabled=idx===slides.length-1&&!(sequenceActive&&progress<count);
+ const prev=document.getElementById('prev'),next=document.getElementById('next');
+ const atStart=idx===0&&!(sequenceActive&&progress>0);
+ const atEnd=idx===slides.length-1&&!(sequenceActive&&progress<count);
+ // Keep boundary controls clickable so users receive contextual guidance.
+ prev.disabled=false;next.disabled=false;
+ prev.setAttribute('aria-disabled',String(atStart));
+ next.setAttribute('aria-disabled',String(atEnd));
+ prev.classList.toggle('is-boundary',atStart);
+ next.classList.toggle('is-boundary',atEnd);
+ prev.title=atStart?(slides.length===1?'لا توجد شرائح أخرى':'هذه أول شريحة'):'الشريحة السابقة';
+ next.title=atEnd?(slides.length===1?'لا توجد شرائح أخرى':'هذه آخر شريحة'):'الشريحة التالية';
 }
 function orderedSequenceItem(slide,active,progress){
  const groups=getSiybSequenceGroups(slide,active);
@@ -2181,6 +2190,10 @@ const slideNavigation=window.PresentationNavigation.create({
   siybSequencePendingStep=null;
   if(!preserveSequence)siybSequenceProgress[slideIds[to]]=0;
  },
+ onBoundary:({direction,count})=>{
+  if(count<=1){showSiybToast('هذا العرض يحتوي على شريحة واحدة فقط، ولا توجد شرائح أخرى للتنقل.');return;}
+  showSiybToast(direction>0?'وصلت إلى نهاية العرض؛ هذه هي الشريحة الأخيرة.':'هذه هي الشريحة الأولى؛ لا توجد شريحة سابقة.');
+ },
  afterNavigate:()=>{
   toc.classList.remove('open');
   document.body.classList.remove('toc-open');
@@ -2209,7 +2222,7 @@ document.addEventListener('wheel',event=>{
  if(document.querySelector('#siybSettingsModal.open,#visualEditorModal.open,.modal.open'))return;
  if(target.closest?.('input,textarea,select,button,a,[contenteditable="true"],[data-no-slide-wheel],.table-editor-toolbar'))return;
  // Preserve natural scrolling inside any independently scrollable content area.
- const scrollable=target.closest?.('[data-wheel-scroll],.modal-body,.settings-content,.toc-content');
+ const scrollable=target.closest?.('[data-wheel-scroll],.modal-body,.settings-content,.toc-content,.user-flowchart');
  if(scrollable)return;
  event.preventDefault();
  const delta=event.deltaY;
