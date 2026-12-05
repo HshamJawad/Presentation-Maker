@@ -502,17 +502,46 @@ window.PresentationProjectAdapter=Object.freeze({
 document.getElementById('visualSettingsBtn')?.addEventListener('click',openSiybSettings);
 
 document.getElementById('editorBtn').addEventListener('click',()=>{setInlineMode(true);renderTiles();});
-function exitImmersivePresentation(){
+let presentationWasInlineEditing=false;
+function exitImmersivePresentation({exitFullscreen=true}={}){
  if(!document.body.classList.contains('immersive-presentation'))return false;
  document.body.classList.remove('immersive-presentation');
+ if(inlineEditing!==presentationWasInlineEditing)setInlineMode(presentationWasInlineEditing);
+ if(exitFullscreen&&document.fullscreenElement){
+  try{const exitPromise=document.exitFullscreen?.();exitPromise?.catch?.(()=>{});}catch(_){}
+ }
  requestAnimationFrame(()=>fitActiveSlide());
  return true;
 }
-document.getElementById('presentationModeBtn').addEventListener('click',()=>{
+async function startImmersivePresentation(){
+ if(document.body.classList.contains('immersive-presentation'))return;
+ presentationWasInlineEditing=inlineEditing;
  setInlineMode(false);
  renderTiles();
+ toc.classList.remove('open');
+ document.body.classList.remove('toc-open');
  document.body.classList.add('immersive-presentation');
  requestAnimationFrame(()=>fitActiveSlide());
+ try{
+  if(!document.fullscreenElement){
+   if(!document.documentElement.requestFullscreen){
+    showSiybToast('تم بدء العرض، لكن ملء الشاشة غير مدعوم في هذا المتصفح',true);
+    return;
+   }
+   await document.documentElement.requestFullscreen();
+  }
+ }catch(error){
+  showSiybToast('تم بدء العرض داخل النافذة، لكن تعذر تفعيل ملء الشاشة',true);
+ }
+}
+document.getElementById('fullBtn').addEventListener('click',startImmersivePresentation);
+document.addEventListener('fullscreenchange',()=>{
+ if(!document.body.classList.contains('immersive-presentation'))return;
+ if(!document.fullscreenElement){
+  exitImmersivePresentation({exitFullscreen:false});
+ }else{
+  requestAnimationFrame(()=>fitActiveSlide());
+ }
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&exitImmersivePresentation()){
@@ -2213,20 +2242,7 @@ document.getElementById('tocBtn').onclick=()=>{
   const active=stage.querySelector('.slide.active');
   if(active)requestAnimationFrame(()=>positionFloatingToolbars(active));
  }
-};document.getElementById('fullBtn').onclick=async()=>{
- const button=document.getElementById('fullBtn');
- try{
-  if(document.fullscreenElement){
-   await document.exitFullscreen?.();
-  }else if(document.documentElement.requestFullscreen){
-   await document.documentElement.requestFullscreen();
-  }else{
-   showSiybToast('ملء الشاشة غير مدعوم في هذا المتصفح',true);
-  }
- }catch(error){
-  showSiybToast('تعذر تفعيل ملء الشاشة؛ تحقق من أذونات المتصفح',true);
- }
-};
+};/* Fullscreen entry is handled by startImmersivePresentation above. */
 document.addEventListener('keydown',e=>{
  // Never hijack keystrokes while a field, control, or modal owns keyboard focus.
  // In particular, Space must remain a normal character in the new-project name.

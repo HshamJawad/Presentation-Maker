@@ -2836,7 +2836,6 @@ body.edit-mode #fullBtn{display:inline-flex!important;flex:0 0 auto;white-space:
 
 /* Immersive presentation view — slides only, regardless of sidebar state. */
 body.immersive-presentation #app>header,
-body.immersive-presentation #app>footer,
 body.immersive-presentation #pmSidebar,
 body.immersive-presentation #pmSidebarOverlay,
 body.immersive-presentation #toc,
@@ -2853,9 +2852,10 @@ body.immersive-presentation #stage{
   position:absolute!important;
   inset:0!important;
   right:0!important;
-  bottom:0!important;
+  bottom:76px!important;
+  left:0!important;
   width:100%!important;
-  height:100%!important;
+  height:auto!important;
   padding:0!important;
   margin:0!important;
   overflow:auto!important;
@@ -2991,3 +2991,50 @@ body.immersive-presentation #fullBtn{display:none!important}
  #fullBtn.fullscreen-top{width:34px!important;min-width:34px!important}
 }
 body.immersive-presentation #headerActions{display:none!important}
+
+/* Presentation mode keeps only the slide and its essential navigation controls. */
+body.immersive-presentation #app>footer{
+  display:flex!important;
+  position:absolute!important;
+  right:0!important;
+  left:0!important;
+  bottom:0!important;
+  z-index:50!important;
+  width:100%!important;
+  height:76px!important;
+  padding:0 22px!important;
+  gap:14px!important;
+  background:rgba(0,30,44,.96)!important;
+  border-top:1px solid #ffffff30!important;
+  backdrop-filter:blur(12px);
+}
+body.immersive-presentation #app>footer .nav{
+  display:flex!important;
+  flex:0 0 48px!important;
+  width:48px!important;
+  min-width:48px!important;
+  height:48px!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+body.immersive-presentation #app>footer #progressWrap{display:block!important;flex:1 1 auto!important}
+body.immersive-presentation #app>footer #counter{display:block!important;min-width:76px!important}
+body.immersive-presentation #app>footer #hint{display:none!important}
+body.immersive-presentation #pmSidebar,
+body.immersive-presentation #pmSidebarOverlay,
+body.immersive-presentation #pmHamburger{display:none!important}
+@media(max-width:760px){
+ body.immersive-presentation #stage{bottom:66px!important}
+ body.immersive-presentation #app>footer{
+  height:66px!important;
+  padding:0 10px!important;
+  gap:8px!important;
+ }
+ body.immersive-presentation #app>footer .nav{
+  flex-basis:40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:40px!important;
+ }
+ body.immersive-presentation #app>footer #counter{min-width:62px!important;font-size:11px!important}
+}
