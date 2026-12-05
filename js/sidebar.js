@@ -12,16 +12,16 @@
  app.insertBefore(sidebar,header);app.appendChild(overlay);
  const dialog=document.createElement("div");dialog.className="pm-project-dialog";dialog.id="pmProjectDialog";dialog.hidden=true;
  dialog.innerHTML=`<form class="pm-project-dialog-card" id="pmProjectForm" role="dialog" aria-modal="true" aria-labelledby="pmProjectDialogTitle"><h2 id="pmProjectDialogTitle">عرض جديد</h2><label for="pmProjectName">اسم المشروع</label><input id="pmProjectName" name="name" type="text" maxlength="80" required autocomplete="off"><div class="pm-project-dialog-actions"><button type="button" class="pm-dialog-cancel" id="pmProjectCancel">إلغاء</button><button type="submit" class="pm-dialog-save" id="pmProjectSave">إنشاء العرض</button></div></form>`;
- app.appendChild(dialog);
+ document.body.appendChild(dialog);
  let dialogMode="create",editingId=null;
  const input=dialog.querySelector("#pmProjectName"),form=dialog.querySelector("#pmProjectForm");
  function openDialog(mode,id,name){
   dialogMode=mode;editingId=id||null;
   dialog.querySelector("#pmProjectDialogTitle").textContent=mode==="rename"?"تعديل اسم المشروع":"عرض جديد";
   dialog.querySelector("#pmProjectSave").textContent=mode==="rename"?"حفظ الاسم":"إنشاء العرض";
-  input.value=name||"عرض جديد";dialog.hidden=false;input.focus();input.select();
+  input.value=name||"عرض جديد";dialog.hidden=false;document.body.classList.add("pm-project-dialog-open");input.focus();input.select();
  }
- function closeDialog(){dialog.hidden=true;editingId=null;}
+ function closeDialog(){dialog.hidden=true;document.body.classList.remove("pm-project-dialog-open");editingId=null;}
  function toast(message,isError=false){if(typeof window.showSiybToast==="function")window.showSiybToast(message,isError);else if(isError)alert(message);}
  form.addEventListener("submit",event=>{
   event.preventDefault();const name=input.value.trim();if(!name){input.focus();return;}
