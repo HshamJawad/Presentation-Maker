@@ -3253,3 +3253,26 @@ body.inline-editing #editorZoomHost .editor-zoom-toolbar input[type=range]{
   inset-inline-end:8px!important;
  }
 }
+
+
+/* Phase 34 — keep the sidebar toggle clear of the right-aligned brand/logo. */
+#app>header>.pm-hamburger{
+ position:fixed!important;
+ left:10px!important;
+ right:auto!important;
+ inset-inline-start:auto!important;
+ inset-inline-end:auto!important;
+ top:clamp(35px,5vh,50px)!important;
+ transform:translateY(-50%)!important;
+ z-index:2147483001!important;
+}
+@media(max-width:760px){
+ #app>header>.pm-hamburger{
+  left:8px!important;
+  right:auto!important;
+  inset-inline-start:auto!important;
+  inset-inline-end:auto!important;
+  top:47px!important;
+ }
+}
+@media(max-width:380px){#app>header>.pm-hamburger{left:6px!important}}
