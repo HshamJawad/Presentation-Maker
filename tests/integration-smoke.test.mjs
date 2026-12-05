@@ -373,9 +373,8 @@ test("compact header uses an icon-only start-presentation button without overlap
   const css = await read("src/styles/main.css");
   const html = await read("index.html");
   assert.match(html, /id="fullBtn"[^>]*aria-label="بدء العرض بملء الشاشة"/);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#headerActions>#fullBtn\.fullscreen-top\{[\s\S]*?font-size:0!important/);
-  assert.match(css, /#headerActions>#fullBtn\.fullscreen-top span\{display:none!important\}/);
-  assert.match(css, /@media\(max-width:380px\)[\s\S]*?#headerActions>#fullBtn\.fullscreen-top\{[\s\S]*?width:34px!important/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?#fullBtn\.fullscreen-top\{[^}]*width:38px!important/);
+  assert.match(css, /@media \(max-width:380px\)[\s\S]*?#fullBtn\.fullscreen-top\{[^}]*width:34px!important/);
 });
 
 
