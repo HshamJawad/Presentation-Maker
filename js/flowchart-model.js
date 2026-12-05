@@ -28,7 +28,7 @@
   text:String(n.text||'').slice(0,90),
   color:Object.prototype.hasOwnProperty.call(palettes,n.color)?n.color:'sky',
   x:Math.max(70,Math.min(1030,Number(n.x)||500)),
-  y:Math.max(45,Math.min(650,Number(n.y)||100+i*90))
+  y:Math.max(45,Math.min(5000,Number(n.y)||100+i*90))
  }));
  const ids=new Set(cleanNodes.map(n=>n.id));
  const edges=(Array.isArray(data.edges)?data.edges:[]).slice(0,60).filter(e=>ids.has(String(e.from))&&ids.has(String(e.to))&&e.from!==e.to).map(e=>({from:String(e.from),to:String(e.to),label:String(e.label||'').slice(0,24),arrow:e.arrow!==false,bend:Math.max(-120,Math.min(120,Number(e.bend)||0))}));
