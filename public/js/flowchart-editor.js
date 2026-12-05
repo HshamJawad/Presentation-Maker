@@ -73,9 +73,9 @@
   function moveDrag(event){
    const id=state.dragId,svg=state.dragSvg;if(!id||!svg||!state.data)return;
    const rect=svg.getBoundingClientRect();if(!rect.width||!rect.height)return;
-   const x=(event.clientX-rect.left)/rect.width*1100,y=(event.clientY-rect.top)/rect.height*720;
+   const viewHeight=svg.viewBox?.baseVal?.height||720;const x=(event.clientX-rect.left)/rect.width*1100,y=(event.clientY-rect.top)/rect.height*viewHeight;
    const node=state.data.nodes.find(n=>n.id===id);if(!node)return;
-   node.x=Math.max(90,Math.min(1010,x));node.y=Math.max(55,Math.min(650,y));
+   node.x=Math.max(110,Math.min(990,x));node.y=Math.max(55,Math.min(5000,y));
    refreshPreview();
   }
   function endDrag(){state.dragId=null;state.dragSvg=null;}
@@ -95,7 +95,7 @@
    });
    modal.querySelector('#flowchartAddNode').onclick=()=>{
     if(!state.data)return;const id='node'+Date.now().toString(36);
-    state.data.nodes.push({id,type:'process',text:'خطوة جديدة',x:550,y:350});renderFields();
+    const nextY=Math.min(4800,Math.max(350,...state.data.nodes.map(node=>Number(node.y)||0))+150);state.data.nodes.push({id,type:'process',text:'خطوة جديدة',x:550,y:nextY});renderFields();
    };
    modal.querySelector('#flowchartAddEdge').onclick=()=>{
     if(!state.data||state.data.nodes.length<2)return;
