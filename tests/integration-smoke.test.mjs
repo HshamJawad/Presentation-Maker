@@ -345,3 +345,15 @@ test("slide navigation remains visible in regular presentation mode and fullscre
   assert.match(css, /body\.immersive-presentation #app>footer/);
   assert.match(css, /body\.immersive-presentation #headerActions\{display:none!important\}/);
 });
+
+
+test("editor zoom toolbar stays in the left header grid column and does not use sidebar-sensitive absolute centering", async () => {
+  const css = await read("src/styles/main.css");
+  const html = await read("index.html");
+  assert.match(html, /id="editorZoomHost"/);
+  assert.match(css, /body\.inline-editing #editorZoomHost\{[\s\S]*?position:relative!important[\s\S]*?grid-column:1!important[\s\S]*?justify-self:start!important/);
+  assert.match(css, /body\.inline-editing #brand\{display:none!important\}/);
+  assert.match(css, /body\.inline-editing #editorZoomHost \.editor-zoom-toolbar button\{[\s\S]*?flex:0 0 32px!important/);
+  assert.match(css, /body\.inline-editing #editorZoomHost \.editor-zoom-toolbar input\[type=range\]\{[\s\S]*?min-width:48px!important/);
+  assert.match(css, /@media \(min-width:761px\) and \(max-width:1100px\)[\s\S]*?body\.inline-editing #editorZoomHost\{[\s\S]*?display:flex!important/);
+});
