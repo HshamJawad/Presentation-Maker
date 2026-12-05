@@ -2740,7 +2740,7 @@ body.pm-sidebar-collapsed .pm-projects-heading{justify-content:center}
 body.pm-sidebar-collapsed .pm-add-project{width:36px;height:32px;margin:auto}
 body.pm-sidebar-collapsed .pm-rename-project{display:none}
 body.pm-sidebar-collapsed .pm-project-list{overflow:visible}
-.pm-project-dialog{position:absolute;z-index:70;inset:0;display:grid;place-items:center;padding:18px;background:rgba(0,25,38,.58);backdrop-filter:blur(4px)}
+.pm-project-dialog{position:fixed;z-index:2147483647;inset:0;display:grid;place-items:center;padding:18px;background:rgba(0,25,38,.58);backdrop-filter:blur(4px);direction:rtl;isolation:isolate}
 .pm-project-dialog[hidden]{display:none!important}
 .pm-project-dialog-card{width:min(420px,calc(100vw - 32px));padding:24px;border:1px solid #dce7eb;border-radius:18px;background:#fff;color:#173442;box-shadow:0 22px 70px rgba(0,20,32,.28);direction:rtl}
 .pm-project-dialog-card h2{margin:0 0 18px;font-size:20px;color:#123c50}
@@ -3167,3 +3167,8 @@ body:not(.inline-editing) .user-flowchart::-webkit-scrollbar-thumb{background:#2
 .nav.is-boundary{opacity:.72;cursor:pointer}
 .nav.is-boundary:hover{opacity:1}
 .nav[aria-disabled="true"]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+
+/* Keep slide element toolbars behind the project dialog while it is open. */
+body.pm-project-dialog-open #siybFloatingToolbarLayer{visibility:hidden!important;pointer-events:none!important}
+body.pm-project-dialog-open #pmProjectDialog{visibility:visible!important;pointer-events:auto!important}
