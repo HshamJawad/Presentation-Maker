@@ -360,6 +360,12 @@ test("editor zoom toolbar stays in the left header grid column and does not use 
 });
 
 
+test("sidebar omits the redundant P brand mark", async () => {
+  const sidebar = await read("js/sidebar.js");
+  assert.doesNotMatch(sidebar, /pm-brand-mark/);
+  assert.doesNotMatch(await read("src/styles/main.css"), /pm-brand-mark/);
+});
+
 test("sidebar uses only its built-in collapse control without duplicate header hamburger", async () => {
   const css = await read("src/styles/main.css");
   const sidebar = await read("js/sidebar.js");
@@ -379,6 +385,12 @@ test("compact header uses an icon-only start-presentation button without overlap
 
 
 
+
+test("compact start-presentation button remains icon-only when edit mode is active", async () => {
+  const css = await read("src/styles/main.css");
+  assert.match(css, /#headerActions>#fullBtn\.fullscreen-top\{[^}]*font-size:0!important/);
+  assert.match(css, /#headerActions>#fullBtn\.fullscreen-top::before\{[^}]*width:20px!important/);
+});
 
 test("floating editor toolbars are clipped to the usable stage width before the sidebar", async () => {
   const source = await read("js/floating-tools.js");
