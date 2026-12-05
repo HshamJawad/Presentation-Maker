@@ -997,7 +997,7 @@ function fcPointerToSvg(svg,clientX,clientY){
   return point.matrixTransform(matrix.inverse());
  }
  const rect=svg.getBoundingClientRect();
- return {x:(clientX-rect.left)/rect.width*1100,y:(clientY-rect.top)/rect.height*720};
+ return {x:(clientX-rect.left)/rect.width*1100,y:(clientY-rect.top)/rect.height*(svg?.viewBox?.baseVal?.height||720)};
 }
 function fcSnapNodePosition(chart,node,nodeX,nodeY){
  // Grid snapping plus alignment guides against peer node centers.
@@ -1008,9 +1008,9 @@ function fcSnapNodePosition(chart,node,nodeX,nodeY){
   if(Math.abs(x-other.x)<=alignTolerance){x=other.x;guides.push({axis:'x',value:other.x});}
   if(Math.abs(y-other.y)<=alignTolerance){y=other.y;guides.push({axis:'y',value:other.y});}
  }
- const halfW=node.type==='decision'?100:node.type==='io'?92:(node.type==='start'||node.type==='end'?86:90);
- const halfH=node.type==='decision'?49:(node.type==='start'||node.type==='end'?31:34);
- return {x:Math.max(halfW+8,Math.min(1100-halfW-8,x)),y:Math.max(halfH+8,Math.min(720-halfH-8,y)),guides};
+ const halfW=node.type==='decision'?110:node.type==='io'?98:(node.type==='start'||node.type==='end'?95:100);
+ const halfH=node.type==='decision'?54:(node.type==='start'||node.type==='end'?36:39);
+ return {x:Math.max(halfW+8,Math.min(1100-halfW-8,x)),y:Math.max(halfH+8,Math.min(5000-halfH-8,y)),guides};
 }
 document.addEventListener('pointerdown',function(ev){
  if(!inlineEditing||ev.target.closest?.('[data-fc-inline-text]'))return;
@@ -1206,7 +1206,7 @@ document.addEventListener('click',function(ev){
   if(d==='up'&&source.y<190){
    const shift=190-source.y;
    const maxY=Math.max(...chart.nodes.map(n=>Number(n.y)||0));
-   if(maxY+shift<=650)chart.nodes.forEach(n=>{n.y+=shift;});
+   if(maxY+shift<=5000)chart.nodes.forEach(n=>{n.y+=shift;});
   }
   const id='node'+Date.now().toString(36);
   chart.nodes.push({id,type:'process',text:'اكتب هنا',x:source.x+base[0],y:source.y+base[1]});
@@ -1236,7 +1236,7 @@ document.addEventListener('click',function(ev){
    }
   });
   // Keep the new branch visible within the flowchart workspace.
-  chart.nodes.forEach(n=>{n.x=Math.max(105,Math.min(995,n.x));n.y=Math.max(70,Math.min(650,n.y));});
+  chart.nodes.forEach(n=>{n.x=Math.max(105,Math.min(995,n.x));n.y=Math.max(70,Math.min(5000,n.y));});
   fcRepairSelection.nodeId=id;save();return;
  }
  if(ev.target.closest('[data-fc-edge-toggle]')&&selectedEdge!==null){
@@ -1306,8 +1306,8 @@ document.addEventListener('focusout',event=>{
  const node=chart.nodes.find(n=>n.id===nodeId);if(node){node.text=el.textContent.slice(0,90);window.SIYBContent.updateFlowchart(idx,chartIndex,chart);}
 });
 document.addEventListener('click',event=>{
- const add=event.target.closest?.('[data-fc-add-node]');if(add){const ci=Number(add.dataset.fcAddNode),chart=slides[idx]?.extraFlowcharts?.[ci];if(!chart)return;const last=chart.nodes[chart.nodes.length-1],id='n'+Date.now().toString(36);chart.nodes.push({id,type:'process',text:'اكتب هنا',x:550,y:Math.min(650,(last?.y||120)+150)});if(last)chart.edges.push({from:last.id,to:id,label:''});window.SIYBContent.updateFlowchart(idx,ci,chart);return;}
- const branch=event.target.closest?.('[data-fc-add-branch]');if(branch){const ci=Number(branch.dataset.fcAddBranch),chart=slides[idx]?.extraFlowcharts?.[ci];if(!chart)return;const source=chart.nodes[chart.nodes.length-1],id='b'+Date.now().toString(36);const y=Math.min(650,(source?.y||120)+145);chart.nodes.push({id,type:'process',text:'فرع جديد',x:source&&source.x<550?790:310,y});if(source)chart.edges.push({from:source.id,to:id,label:'فرع'});window.SIYBContent.updateFlowchart(idx,ci,chart);return;}
+ const add=event.target.closest?.('[data-fc-add-node]');if(add){const ci=Number(add.dataset.fcAddNode),chart=slides[idx]?.extraFlowcharts?.[ci];if(!chart)return;const last=chart.nodes[chart.nodes.length-1],id='n'+Date.now().toString(36);chart.nodes.push({id,type:'process',text:'اكتب هنا',x:550,y:Math.min(4800,(last?.y||120)+150)});if(last)chart.edges.push({from:last.id,to:id,label:''});window.SIYBContent.updateFlowchart(idx,ci,chart);return;}
+ const branch=event.target.closest?.('[data-fc-add-branch]');if(branch){const ci=Number(branch.dataset.fcAddBranch),chart=slides[idx]?.extraFlowcharts?.[ci];if(!chart)return;const source=chart.nodes[chart.nodes.length-1],id='b'+Date.now().toString(36);const y=Math.min(4800,(source?.y||120)+145);chart.nodes.push({id,type:'process',text:'فرع جديد',x:source&&source.x<550?790:310,y});if(source)chart.edges.push({from:source.id,to:id,label:'فرع'});window.SIYBContent.updateFlowchart(idx,ci,chart);return;}
  const edit=event.target.closest?.('[data-flowchart-edit]');
  if(edit){event.preventDefault();openFlowchartModal(Number(edit.dataset.flowchartEdit));return;}
  const del=event.target.closest?.('[data-flowchart-delete]');
