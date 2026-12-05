@@ -186,9 +186,9 @@ test("flowchart normalization and SVG rendering retain node and edge markup", as
     title: "Flow", nodes: [{ id: "a", type: "decision", text: "Proceed?", x: 20, y: 900 }, { id: "b", text: "Done" }],
     edges: [{ from: "a", to: "b", label: "Yes" }, { from: "a", to: "missing" }]
   });
-  assert.equal(model.nodes[0].x, 70); assert.equal(model.nodes[0].y, 650); assert.equal(model.edges.length, 1);
+  assert.equal(model.nodes[0].x, 70); assert.equal(model.nodes[0].y, 900); assert.equal(model.edges.length, 1);
   const svg = w.PresentationFlowchartSvg.create({ escapeHtml: (v) => String(v) }).renderSvg(model, true);
-  assert.match(svg, /flowchart-preview-svg/); assert.match(svg, /marker-end=/); assert.match(svg, /Proceed\?/);
+  assert.match(svg, /flowchart-preview-svg/); assert.match(svg, /marker-end=/); assert.match(svg, /Proceed\?/); assert.match(svg, /viewBox="0 0 1100 1060"/); assert.match(svg, /width="200" height="78"/);
 });
 
 test("calculation engine preserves arithmetic, rounding, and public API", async () => {
