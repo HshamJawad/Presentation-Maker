@@ -3150,4 +3150,15 @@ body.inline-editing #editorZoomHost .editor-zoom-toolbar input[type=range]{
  }
 }
 
-
+/* Flowchart presentation viewport: scroll only when the diagram exceeds the available height. */
+body:not(.inline-editing) .user-flowchart{
+ max-height:min(88vh,760px)!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#299fcb #e5eef1;
+}
+body:not(.inline-editing) .user-flowchart::-webkit-scrollbar{width:12px}
+body:not(.inline-editing) .user-flowchart::-webkit-scrollbar-track{background:#e5eef1;border-radius:10px}
+body:not(.inline-editing) .user-flowchart::-webkit-scrollbar-thumb{background:#299fcb;border:3px solid #e5eef1;border-radius:10px}
