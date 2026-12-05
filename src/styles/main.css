@@ -3205,3 +3205,28 @@ body.inline-editing #editorZoomHost .editor-zoom-toolbar input[type=range]{
   transform:none!important;
  }
 }
+
+
+/* Phase 33 — anchor the sidebar toggle to the sidebar's actual left edge. */
+#app>header>.pm-hamburger{
+ position:fixed!important;
+ top:calc(var(--header-height, 50px) / 2 + env(safe-area-inset-top, 0px))!important;
+ right:calc(var(--pm-sidebar-width,272px) + 10px)!important;
+ left:auto!important;
+ inset-inline-start:auto!important;
+ inset-inline-end:calc(var(--pm-sidebar-width,272px) + 10px)!important;
+ transform:translateY(-50%)!important;
+ z-index:60!important;
+}
+@media(max-width:760px){
+ #app>header>.pm-hamburger{
+  right:8px!important;
+  inset-inline-end:8px!important;
+  top:calc(25px + env(safe-area-inset-top, 0px))!important;
+ }
+}
+
+/* Keep slide editing controls inside the usable stage area, clear of the sidebar. */
+#siybFloatingToolbarLayer>[data-floating-toolbar="1"]{
+ box-sizing:border-box!important;
+}
