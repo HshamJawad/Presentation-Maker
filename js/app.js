@@ -997,7 +997,7 @@ function fcPointerToSvg(svg,clientX,clientY){
   return point.matrixTransform(matrix.inverse());
  }
  const rect=svg.getBoundingClientRect();
- return {x:(clientX-rect.left)/rect.width*1100,y:(clientY-rect.top)/rect.height*720};
+ return {x:(clientX-rect.left)/rect.width*1100,y:(clientY-rect.top)/rect.height*(svg?.viewBox?.baseVal?.height||720)};
 }
 function fcSnapNodePosition(chart,node,nodeX,nodeY){
  // Grid snapping plus alignment guides against peer node centers.
@@ -1010,7 +1010,7 @@ function fcSnapNodePosition(chart,node,nodeX,nodeY){
  }
  const halfW=node.type==='decision'?100:node.type==='io'?92:(node.type==='start'||node.type==='end'?86:90);
  const halfH=node.type==='decision'?49:(node.type==='start'||node.type==='end'?31:34);
- return {x:Math.max(halfW+8,Math.min(1100-halfW-8,x)),y:Math.max(halfH+8,Math.min(720-halfH-8,y)),guides};
+ return {x:Math.max(halfW+8,Math.min(1100-halfW-8,x)),y:Math.max(halfH+8,Math.min(5000-halfH-8,y)),guides};
 }
 document.addEventListener('pointerdown',function(ev){
  if(!inlineEditing||ev.target.closest?.('[data-fc-inline-text]'))return;
@@ -1206,7 +1206,7 @@ document.addEventListener('click',function(ev){
   if(d==='up'&&source.y<190){
    const shift=190-source.y;
    const maxY=Math.max(...chart.nodes.map(n=>Number(n.y)||0));
-   if(maxY+shift<=650)chart.nodes.forEach(n=>{n.y+=shift;});
+   if(maxY+shift<=5000)chart.nodes.forEach(n=>{n.y+=shift;});
   }
   const id='node'+Date.now().toString(36);
   chart.nodes.push({id,type:'process',text:'اكتب هنا',x:source.x+base[0],y:source.y+base[1]});
@@ -1236,7 +1236,7 @@ document.addEventListener('click',function(ev){
    }
   });
   // Keep the new branch visible within the flowchart workspace.
-  chart.nodes.forEach(n=>{n.x=Math.max(105,Math.min(995,n.x));n.y=Math.max(70,Math.min(650,n.y));});
+  chart.nodes.forEach(n=>{n.x=Math.max(105,Math.min(995,n.x));n.y=Math.max(70,Math.min(5000,n.y));});
   fcRepairSelection.nodeId=id;save();return;
  }
  if(ev.target.closest('[data-fc-edge-toggle]')&&selectedEdge!==null){
