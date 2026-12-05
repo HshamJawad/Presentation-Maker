@@ -3230,3 +3230,26 @@ body.inline-editing #editorZoomHost .editor-zoom-toolbar input[type=range]{
 #siybFloatingToolbarLayer>[data-floating-toolbar="1"]{
  box-sizing:border-box!important;
 }
+
+
+/* Final positioning: pin the toggle to the viewport edge above the right sidebar. */
+#app>header>.pm-hamburger{
+ position:fixed!important;
+ top:clamp(35px,5vh,50px)!important;
+ right:10px!important;
+ inset-inline-end:10px!important;
+ left:auto!important;
+ transform:translateY(-50%)!important;
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ z-index:2147483001!important;
+}
+@media(max-width:760px){
+ #app>header>.pm-hamburger{
+  top:47px!important;
+  right:8px!important;
+  inset-inline-end:8px!important;
+ }
+}
