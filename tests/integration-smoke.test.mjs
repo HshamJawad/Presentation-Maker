@@ -366,7 +366,7 @@ test("sidebar uses only its built-in collapse control without duplicate header h
   assert.match(sidebar, /id="pmCollapse"/);
   assert.match(sidebar, /collapseButton\.addEventListener\("click",toggle\)/);
   assert.doesNotMatch(sidebar, /pmHamburger|pm-hamburger|header\.insertBefore\(hamburger/);
-  assert.doesNotMatch(css, /\.pm-hamburger|#pmHamburger/);
+  assert.doesNotMatch(css, /\\.pm-hamburger|#pmHamburger/);
 });
 
 test("compact header uses an icon-only start-presentation button without overlapping its label", async () => {
