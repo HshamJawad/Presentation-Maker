@@ -3162,3 +3162,8 @@ body:not(.inline-editing) .user-flowchart{
 body:not(.inline-editing) .user-flowchart::-webkit-scrollbar{width:12px}
 body:not(.inline-editing) .user-flowchart::-webkit-scrollbar-track{background:#e5eef1;border-radius:10px}
 body:not(.inline-editing) .user-flowchart::-webkit-scrollbar-thumb{background:#299fcb;border:3px solid #e5eef1;border-radius:10px}
+
+/* Boundary navigation remains interactive to explain why no slide change occurs. */
+.nav.is-boundary{opacity:.72;cursor:pointer}
+.nav.is-boundary:hover{opacity:1}
+.nav[aria-disabled="true"]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
