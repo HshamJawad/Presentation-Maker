@@ -377,3 +377,18 @@ test("compact header uses an icon-only start-presentation button without overlap
   assert.match(css, /#headerActions>#fullBtn\.fullscreen-top span\{display:none!important\}/);
   assert.match(css, /@media\(max-width:380px\)[\s\S]*?#headerActions>#fullBtn\.fullscreen-top\{[\s\S]*?width:34px!important/);
 });
+
+
+test("sidebar hamburger remains visible at the viewport edge above the right sidebar", async () => {
+  const css = await read("src/styles/main.css");
+  assert.match(css, /#app>header>\.pm-hamburger\{[\s\S]*?position:fixed!important[\s\S]*?right:10px!important[\s\S]*?display:flex!important[\s\S]*?z-index:2147483001!important/);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#app>header>\.pm-hamburger\{[\s\S]*?top:47px!important/);
+});
+
+test("floating editor toolbars are clipped to the usable stage width before the sidebar", async () => {
+  const source = await read("js/floating-tools.js");
+  assert.match(source, /const sidebar=document\.getElementById\('pmSidebar'\)/);
+  assert.match(source, /const sidebarLeft=sidebarCoversStage&&sidebarRect\?\.width>0\?sidebarRect\.left:window\.innerWidth/);
+  assert.match(source, /const clipRight=Math\.min\(window\.innerWidth,stageRect\.right,sidebarLeft-8\)/);
+  assert.match(source, /bar\.style\.setProperty\('max-width',Math\.min\(310,availableWidth\)\+'px','important'\)/);
+});

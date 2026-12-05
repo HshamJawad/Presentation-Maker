@@ -35,7 +35,14 @@
    const clipTop=Math.max(0,stageRect.top);
    const clipBottom=Math.min(window.innerHeight,stageRect.bottom);
    const clipLeft=Math.max(0,stageRect.left);
-   const clipRight=Math.min(window.innerWidth,stageRect.right);
+   // The sidebar can visually cover the stage on compact/tablet layouts.
+   // Use its measured edge, not only stageRect.right, as the true usable boundary.
+   const sidebar=document.getElementById('pmSidebar');
+   const sidebarRect=sidebar?.getBoundingClientRect?.();
+   const sidebarCoversStage=sidebar&&getComputedStyle(sidebar).display!=='none'&&
+    (!sidebar.classList.contains('is-mobile-open')||window.matchMedia('(min-width: 761px)').matches);
+   const sidebarLeft=sidebarCoversStage&&sidebarRect?.width>0?sidebarRect.left:window.innerWidth;
+   const clipRight=Math.min(window.innerWidth,stageRect.right,sidebarLeft-8);
    layer.querySelectorAll(':scope > [data-floating-toolbar="1"]').forEach(bar=>{
     const hide=()=>{
      bar.style.setProperty('visibility','hidden','important');
@@ -46,9 +53,14 @@
     if(!anchor||!anchor.isConnected||!active.contains(anchor))return;
     const ar=anchor.getBoundingClientRect();
     if(ar.bottom<=clipTop||ar.top<clipTop||ar.top>=clipBottom||ar.right<=clipLeft||ar.left>=clipRight)return;
+    // Limit the portal toolbar to the visible stage column before measuring it.
+    const availableWidth=clipRight-clipLeft-8;
+    if(availableWidth<100)return;
+    bar.style.setProperty('max-width',Math.min(310,availableWidth)+'px','important');
+    bar.style.setProperty('box-sizing','border-box','important');
     const br=bar.getBoundingClientRect();
     const width=br.width,height=br.height;
-    if(!width||!height)return;
+    if(!width||!height||width>availableWidth)return;
     const top=ar.top-height-7;
     if(top<clipTop+2||top+height>clipBottom-2||width>clipRight-clipLeft)return;
     let left=ar.left+(ar.width-width)/2;
