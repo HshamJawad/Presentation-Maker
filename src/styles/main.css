@@ -2783,7 +2783,7 @@ body.pm-sidebar-collapsed .pm-sidebar-footnote{display:none}
   #app>header{gap:5px;padding-left:6px;padding-right:6px}
   #brand img{width:26px;height:26px}
   #brand{gap:5px}
-  .pm-hamburger{width:32px;height:32px;flex-basis:32px}
+
   #app>footer{gap:5px}
   .nav{min-width:36px;width:36px;height:38px}
   #counter{min-width:48px;font-size:10px}
@@ -3021,7 +3021,7 @@ body.immersive-presentation #app>footer #counter{display:block!important;min-wid
 body.immersive-presentation #app>footer #hint{display:none!important}
 body.immersive-presentation #pmSidebar,
 body.immersive-presentation #pmSidebarOverlay,
-body.immersive-presentation #pmHamburger{display:none!important}
+
 @media(max-width:760px){
  body.immersive-presentation #stage{bottom:66px!important}
  body.immersive-presentation #app>footer{
