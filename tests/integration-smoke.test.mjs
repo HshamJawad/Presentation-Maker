@@ -379,10 +379,10 @@ test("compact header uses an icon-only start-presentation button without overlap
 });
 
 
-test("sidebar hamburger follows the sidebar edge on desktop and tablet widths", async () => {
+test("sidebar hamburger remains visible at the viewport edge above the right sidebar", async () => {
   const css = await read("src/styles/main.css");
-  assert.match(css, /#app>header>\.pm-hamburger\{[\s\S]*?position:fixed!important[\s\S]*?right:calc\(var\(--pm-sidebar-width,272px\) \+ 10px\)!important/);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#app>header>\.pm-hamburger\{[\s\S]*?right:8px!important/);
+  assert.match(css, /#app>header>\\.pm-hamburger\\{[\\s\\S]*?position:fixed!important[\\s\\S]*?right:10px!important[\\s\\S]*?display:flex!important[\\s\\S]*?z-index:2147483001!important/);
+  assert.match(css, /@media\\(max-width:760px\\)[\\s\\S]*?#app>header>\\.pm-hamburger\\{[\\s\\S]*?top:47px!important/);
 });
 
 test("floating editor toolbars are clipped to the usable stage width before the sidebar", async () => {
