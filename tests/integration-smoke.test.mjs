@@ -304,7 +304,7 @@ test("start-presentation control stays in the centered header and is hidden with
   assert.match(css, /body\.immersive-presentation #app>header/);
 });
 
-test("fullscreen control is inside the centered header group with a CSS-drawn visible icon", async () => {
+test("start-presentation control is in the centered header and invokes the unified presentation flow", async () => {
   const css = await read("src/styles/main.css");
   const app = await read("js/app.js");
   const html = await read("index.html");
@@ -313,11 +313,11 @@ test("fullscreen control is inside the centered header group with a CSS-drawn vi
   const groupStart = html.indexOf('id="headerActions"');
   const buttonAt = html.indexOf('id="fullBtn"');
   assert.ok(groupStart > headerStart && buttonAt > groupStart && buttonAt < headerEnd,
-    "fullscreen button must be inside the centered header action group");
+    "start-presentation button must be inside the centered header action group");
   assert.match(css, /#fullBtn\.fullscreen-top\{[\s\S]*?position:relative!important/);
   assert.match(css, /#fullBtn::before\{[\s\S]*?linear-gradient\(#fff,#fff\)/);
-  assert.match(css, /body\.immersive-presentation #headerActions\{display:none!important\}/);
-  assert.match(app, /document\.getElementById\('fullBtn'\)\.onclick=async\(\)=>/);
+  assert.match(css, /body\.immersive-presentation #app>header/);
+  assert.match(app, /document\.getElementById\('fullBtn'\)\.addEventListener\('click',startImmersivePresentation\)/);
   assert.match(app, /document\.documentElement\.requestFullscreen\(\)/);
 });
 test("header actions stay centered as one responsive group and fullscreen is inside the header", async () => {
@@ -328,7 +328,7 @@ test("header actions stay centered as one responsive group and fullscreen is ins
   const headerEnd = html.indexOf("</header>");
   assert.ok(groupAt > 0 && fullAt > groupAt && fullAt < headerEnd,
     "fullscreen must be part of the centered header action group");
-  for (const id of ["tocBtn", "presentationModeBtn", "editorBtn", "fullBtn"]) {
+  for (const id of ["tocBtn", "editorBtn", "fullBtn"]) {
     const at = html.indexOf('id="' + id + '"');
     assert.ok(at > groupAt && at < headerEnd, id + " must be in headerActions");
   }
