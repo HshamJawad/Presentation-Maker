@@ -536,8 +536,11 @@ async function startImmersivePresentation(){
 }
 document.getElementById('fullBtn').addEventListener('click',startImmersivePresentation);
 document.addEventListener('fullscreenchange',()=>{
- if(!document.fullscreenElement&&document.body.classList.contains('immersive-presentation')){
+ if(!document.body.classList.contains('immersive-presentation'))return;
+ if(!document.fullscreenElement){
   exitImmersivePresentation({exitFullscreen:false});
+ }else{
+  requestAnimationFrame(()=>fitActiveSlide());
  }
 });
 document.addEventListener('keydown',e=>{
