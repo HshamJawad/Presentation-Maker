@@ -3024,6 +3024,7 @@ body.immersive-presentation #pmSidebar,
 body.immersive-presentation #pmSidebarOverlay,
 body.immersive-presentation #pmHamburger{display:none!important}
 @media(max-width:760px){
+ body.immersive-presentation #stage{bottom:66px!important}
  body.immersive-presentation #app>footer{
   height:66px!important;
   padding:0 10px!important;
