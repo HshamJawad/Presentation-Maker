@@ -222,14 +222,15 @@ test("responsive layout covers tablet, mobile safe areas, and compact phones", a
   assert.match(html, /name="viewport"[^>]*width=device-width/);
 });
 
-test("sidebar mobile state is accessible and supports Escape dismissal", async () => {
+test("sidebar toggle is available from its own header and supports Escape dismissal on mobile", async () => {
   const sidebar = await read("js/sidebar.js");
-  assert.match(sidebar, /aria-controls","pmSidebar"/);
+  assert.match(sidebar, /id="pmCollapse"/);
   assert.match(sidebar, /aria-expanded/);
   assert.match(sidebar, /إغلاق القائمة الجانبية/);
   assert.match(sidebar, /event\.key==="Escape"/);
   assert.match(sidebar, /sidebar\.classList\.contains\("is-mobile-open"\)/);
   assert.match(sidebar, /pmSidebarOverlay/);
+  assert.doesNotMatch(sidebar, /pmHamburger|pm-hamburger|header\.insertBefore\(hamburger/);
 });
 
 test("project dialog and help shortcut remain usable in constrained layouts", async () => {
@@ -359,14 +360,13 @@ test("editor zoom toolbar stays in the left header grid column and does not use 
 });
 
 
-test("sidebar hamburger is anchored at the sidebar edge and excluded from header auto-flow", async () => {
+test("sidebar uses only its built-in collapse control without duplicate header hamburger", async () => {
   const css = await read("src/styles/main.css");
   const sidebar = await read("js/sidebar.js");
-  assert.match(sidebar, /hamburger\.className="pm-hamburger"/);
-  assert.match(sidebar, /header\.insertBefore\(hamburger,header\.firstChild\)/);
-  assert.match(css, /#app>header\{position:relative!important\}/);
-  assert.match(css, /#app>header>\.pm-hamburger\{[\s\S]*?position:absolute!important[\s\S]*?right:10px!important[\s\S]*?transform:translateY\(-50%\)!important/);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#app>header\{[\s\S]*?padding-right:54px!important/);
+  assert.match(sidebar, /id="pmCollapse"/);
+  assert.match(sidebar, /collapseButton\.addEventListener\("click",toggle\)/);
+  assert.doesNotMatch(sidebar, /pmHamburger|pm-hamburger|header\.insertBefore\(hamburger/);
+  assert.doesNotMatch(css, /\.pm-hamburger|#pmHamburger/);
 });
 
 test("compact header uses an icon-only start-presentation button without overlapping its label", async () => {
@@ -379,11 +379,7 @@ test("compact header uses an icon-only start-presentation button without overlap
 });
 
 
-test("sidebar hamburger stays visible at the opposite edge from the right-aligned brand", async () => {
-  const css = await read("src/styles/main.css");
-  assert.match(css, /Phase 34[\s\S]*?#app>header>\.pm-hamburger\{[\s\S]*?position:fixed!important[\s\S]*?left:10px!important[\s\S]*?right:auto!important[\s\S]*?z-index:2147483001!important/);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#app>header>\.pm-hamburger\{[\s\S]*?left:8px!important[\s\S]*?top:47px!important/);
-});
+
 
 test("floating editor toolbars are clipped to the usable stage width before the sidebar", async () => {
   const source = await read("js/floating-tools.js");
