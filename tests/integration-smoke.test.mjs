@@ -357,3 +357,23 @@ test("editor zoom toolbar stays in the left header grid column and does not use 
   assert.match(css, /body\.inline-editing #editorZoomHost \.editor-zoom-toolbar input\[type=range\]\{[\s\S]*?min-width:48px!important/);
   assert.match(css, /@media \(min-width:761px\) and \(max-width:1100px\)[\s\S]*?body\.inline-editing #editorZoomHost\{[\s\S]*?display:flex!important/);
 });
+
+
+test("sidebar hamburger is anchored at the sidebar edge and excluded from header auto-flow", async () => {
+  const css = await read("src/styles/main.css");
+  const sidebar = await read("js/sidebar.js");
+  assert.match(sidebar, /hamburger\.className="pm-hamburger"/);
+  assert.match(sidebar, /header\.insertBefore\(hamburger,header\.firstChild\)/);
+  assert.match(css, /#app>header\{position:relative!important\}/);
+  assert.match(css, /#app>header>\.pm-hamburger\{[\s\S]*?position:absolute!important[\s\S]*?right:10px!important[\s\S]*?transform:translateY\(-50%\)!important/);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#app>header\{[\s\S]*?padding-right:54px!important/);
+});
+
+test("compact header uses an icon-only start-presentation button without overlapping its label", async () => {
+  const css = await read("src/styles/main.css");
+  const html = await read("index.html");
+  assert.match(html, /id="fullBtn"[^>]*aria-label="بدء العرض بملء الشاشة"/);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?#headerActions>#fullBtn\.fullscreen-top\{[\s\S]*?font-size:0!important/);
+  assert.match(css, /#headerActions>#fullBtn\.fullscreen-top span\{display:none!important\}/);
+  assert.match(css, /@media\(max-width:380px\)[\s\S]*?#headerActions>#fullBtn\.fullscreen-top\{[\s\S]*?width:34px!important/);
+});
