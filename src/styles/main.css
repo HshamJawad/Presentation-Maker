@@ -2700,8 +2700,7 @@ body:not(.inline-editing) .user-extra-table .table-row-resize{display:none!impor
 #pmSidebar{position:absolute;z-index:30;top:0;right:0;bottom:0;width:272px;display:flex;flex-direction:column;padding:18px 14px;background:#f8fbfc;color:#173442;border-left:1px solid #dce7eb;box-shadow:-8px 0 28px #001e2b12;transition:width .22s ease,transform .22s ease}
 .pm-sidebar-head{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 4px 16px;border-bottom:1px solid #e2ebee}.pm-sidebar-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.pm-brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#003951;color:#fff;font-weight:800;font-size:18px}.pm-brand-copy{display:flex;flex-direction:column;min-width:0;gap:1px}.pm-brand-copy strong{font-size:13px;white-space:nowrap}.pm-brand-copy small{font-size:11px;color:#718792}.pm-collapse{width:30px;height:30px;display:grid;place-items:center;border:1px solid #dce7eb;border-radius:8px;background:#fff;color:#365766;font-size:22px;line-height:1}
 .pm-sidebar-section{padding:18px 0 12px}.pm-section-title{display:block;color:#7a8e97;font-size:11px;font-weight:700;padding:0 9px 8px}.pm-side-link{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:#315363;text-align:right;font-size:13px}.pm-side-link.is-active{background:#e8f3f7;color:#003951;font-weight:700}.pm-side-icon{width:22px;text-align:center;font-size:18px}
-.pm-projects{padding-top:8px}.pm-projects-heading{display:flex;align-items:center;justify-content:space-between}.pm-project-card{width:100%;display:flex;align-items:center;gap:10px;padding:12px 10px;border:1px solid #dce7eb;border-radius:12px;background:#fff;color:#173442;text-align:right;box-shadow:0 3px 12px #17344208}.pm-project-card.is-current{border-color:#c7dce4;background:#f2f8fa}.pm-project-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:#e3f0f4;color:#07516d;font-size:18px}.pm-project-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.pm-project-copy strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm-project-copy small{font-size:10px;color:#718792}.pm-current-dot{width:7px;height:7px;border-radius:50%;background:#83b51a}.pm-sidebar-spacer{flex:1}.pm-sidebar-footer{padding:12px 5px 2px;border-top:1px solid #e2ebee}.pm-sidebar-footnote{font-size:10px;color:#82949c}
-.pm-hamburger{width:36px;height:36px;flex:0 0 36px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border:1px solid #ffffff35;border-radius:9px;background:#ffffff10;color:#fff}.pm-hamburger span{width:17px;height:2px;border-radius:2px;background:currentColor}
+.pm-projects{padding-top:8px}.pm-projects-heading{display:flex;align-items:center;justify-content:space-between}.pm-project-card{width:100%;display:flex;align-items:center;gap:10px;padding:12px 10px;border:1px solid #dce7eb;border-radius:12px;background:#fff;color:#173442;text-align:right;box-shadow:0 3px 12px #17344208}.pm-project-card.is-current{border-color:#c7dce4;background:#f2f8fa}.pm-project-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:#e3f0f4;color:#07516d;font-size:18px}.pm-project-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.pm-project-copy strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm-project-copy small{font-size:10px;color:#718792}.pm-current-dot{width:7px;height:7px;border-radius:50%;background:#83b51a}.pm-sidebar-spacer{flex:1}.pm-sidebar-footer{padding:12px 5px 2px;border-top:1px solid #e2ebee}.pm-sidebar-footnote{font-size:10px;color:#82949c} 
 #app>header{right:272px;transition:right .22s ease}#stage{right:272px;transition:right .22s ease}#app>footer{right:272px;transition:right .22s ease}#toc{right:272px;transition:right .22s ease}
 body.pm-sidebar-collapsed #pmSidebar{width:68px;padding:18px 9px}body.pm-sidebar-collapsed .pm-sidebar-head{justify-content:center;padding-left:0;padding-right:0}body.pm-sidebar-collapsed .pm-brand-copy,body.pm-sidebar-collapsed .pm-section-title,body.pm-sidebar-collapsed .pm-side-label,body.pm-sidebar-collapsed .pm-project-copy,body.pm-sidebar-collapsed .pm-current-dot,body.pm-sidebar-collapsed .pm-sidebar-footer{display:none}body.pm-sidebar-collapsed .pm-collapse{position:absolute;top:66px;right:19px;transform:rotate(180deg)}body.pm-sidebar-collapsed .pm-brand-mark{width:38px;height:38px}body.pm-sidebar-collapsed .pm-side-link{justify-content:center;padding:11px 0}body.pm-sidebar-collapsed .pm-project-card{justify-content:center;padding:9px 0}body.pm-sidebar-collapsed #app>header,body.pm-sidebar-collapsed #stage,body.pm-sidebar-collapsed #app>footer,body.pm-sidebar-collapsed #toc{right:68px}
 #pmSidebarOverlay{display:none}
@@ -2790,7 +2789,7 @@ body.pm-sidebar-collapsed .pm-sidebar-footnote{display:none}
   #counter{min-width:48px;font-size:10px}
 }
 #pmSidebar{overscroll-behavior:contain}
-#pmSidebar :focus-visible,#pmSidebarOverlay:focus-visible,#pmHamburger:focus-visible{
+#pmSidebar :focus-visible,#pmSidebarOverlay:focus-visible{
   outline:3px solid #32addb;outline-offset:2px
 }
 
@@ -3136,143 +3135,3 @@ body.inline-editing #editorZoomHost .editor-zoom-toolbar input[type=range]{
 }
 
 
-/* Phase 32 — keep the sidebar toggle beside the sidebar, outside header auto-flow. */
-#app>header{position:relative!important}
-#app>header>.pm-hamburger{
- position:absolute!important;
- top:50%!important;
- right:10px!important;
- left:auto!important;
- inset-inline-start:auto!important;
- inset-inline-end:10px!important;
- transform:translateY(-50%)!important;
- z-index:46!important;
- margin:0!important;
- flex:0 0 36px!important;
-}
-@media(max-width:760px){
- #app>header{
-  padding-right:54px!important;
-  padding-inline-end:54px!important;
- }
- #app>header>.pm-hamburger{
-  right:8px!important;
-  inset-inline-end:8px!important;
-  width:36px!important;
-  height:36px!important;
-  flex-basis:36px!important;
- }
- #headerActions{
-  width:100%!important;
-  max-width:100%!important;
-  margin-inline:auto!important;
-  gap:5px!important;
- }
- #headerActions>#fullBtn.fullscreen-top{
-  flex:0 0 38px!important;
-  width:38px!important;
-  min-width:38px!important;
-  max-width:38px!important;
-  padding:0!important;
-  font-size:0!important;
- }
- #headerActions>#fullBtn.fullscreen-top span{display:none!important}
-}
-@media(max-width:380px){
- #app>header{padding-right:48px!important;padding-inline-end:48px!important}
- #app>header>.pm-hamburger{
-  right:6px!important;
-  inset-inline-end:6px!important;
-  width:32px!important;
-  height:32px!important;
-  flex-basis:32px!important;
- }
- #headerActions{gap:4px!important}
- #headerActions>#fullBtn.fullscreen-top{
-  flex-basis:34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
- }
-}
-
-/* Neutralize legacy floating fullscreen offsets while the button is in the compact header. */
-@media(max-width:760px){
- #headerActions>#fullBtn.fullscreen-top{
-  position:relative!important;
-  inset:auto!important;
-  top:auto!important;
-  right:auto!important;
-  bottom:auto!important;
-  left:auto!important;
-  transform:none!important;
- }
-}
-
-
-/* Phase 33 — anchor the sidebar toggle to the sidebar's actual left edge. */
-#app>header>.pm-hamburger{
- position:fixed!important;
- top:calc(var(--header-height, 50px) / 2 + env(safe-area-inset-top, 0px))!important;
- right:calc(var(--pm-sidebar-width,272px) + 10px)!important;
- left:auto!important;
- inset-inline-start:auto!important;
- inset-inline-end:calc(var(--pm-sidebar-width,272px) + 10px)!important;
- transform:translateY(-50%)!important;
- z-index:60!important;
-}
-@media(max-width:760px){
- #app>header>.pm-hamburger{
-  right:8px!important;
-  inset-inline-end:8px!important;
-  top:calc(25px + env(safe-area-inset-top, 0px))!important;
- }
-}
-
-/* Keep slide editing controls inside the usable stage area, clear of the sidebar. */
-#siybFloatingToolbarLayer>[data-floating-toolbar="1"]{
- box-sizing:border-box!important;
-}
-
-
-/* Final positioning: pin the toggle to the viewport edge above the right sidebar. */
-#app>header>.pm-hamburger{
- position:fixed!important;
- top:clamp(35px,5vh,50px)!important;
- right:10px!important;
- inset-inline-end:10px!important;
- left:auto!important;
- transform:translateY(-50%)!important;
- display:flex!important;
- visibility:visible!important;
- opacity:1!important;
- pointer-events:auto!important;
- z-index:2147483001!important;
-}
-@media(max-width:760px){
- #app>header>.pm-hamburger{
-  top:47px!important;
-  right:8px!important;
-  inset-inline-end:8px!important;
- }
-}
-
-
-/* Phase 34 — keep the sidebar toggle clear of the right-aligned brand/logo. */
-#app>header>.pm-hamburger{
- position:fixed!important;
- left:10px!important;
- right:auto!important;
- inset-inline-start:auto!important;
- inset-inline-end:auto!important;
- top:clamp(35px,5vh,50px)!important;
- transform:translateY(-50%)!important;
- z-index:2147483001!important;
-}
-@media(max-width:760px){
- #app>header>.pm-hamburger{
-  left:8px!important;
-  right:auto!important;
-  inset-inline-start:auto!important;
-  inset-inline-end:auto!important;
-  top:47px!important;
- }
-}
-@media(max-width:380px){#app>header>.pm-hamburger{left:6px!important}}
