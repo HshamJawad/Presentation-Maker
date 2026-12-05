@@ -1315,6 +1315,10 @@ header,footer{background:var(--chrome-bg,#002B40)!important;color:var(--chrome-t
  color:#FFFFFF!important;
 }
 
+.inline-editor-bar #duplicateSlideBtn,.inline-editor-bar #pasteSlideBtn{width:42px!important;min-width:42px!important;height:38px!important;padding:7px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important}
+.inline-editor-bar #duplicateSlideBtn svg,.inline-editor-bar #pasteSlideBtn svg{display:block;width:21px;height:21px;flex:0 0 21px}
+.inline-editor-bar #duplicateSlideBtn:focus-visible,.inline-editor-bar #pasteSlideBtn:focus-visible{outline:3px solid #38A9D2;outline-offset:2px}
+
 /* Phase 10 — compact in-place appearance order and timing controls */
 .sequence-editable-item{position:relative!important}
 .sequence-item-tools{
