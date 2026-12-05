@@ -1179,7 +1179,7 @@ body.presentation-mode .image-size-tools{display:none!important}
 .hero-mark-delete{position:absolute;z-index:8;top:7px;right:7px;width:34px;height:34px;border:1px solid #ffffffa8;border-radius:50%;background:#b83e3e;color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 12px #00131e55}
 .inline-editor-bar #visualSettingsBtn{background:#e9f4fa;color:#07516d;border:1px solid #79b9d0;font-weight:800}
 .inline-editor-bar #visualSettingsBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
-.inline-editor-bar #visualSettingsBtn svg{display:block;width:18px;height:18px;flex:0 0 18px}
+.inline-editor-bar #visualSettingsBtn svg{display:block;width:23px;height:23px;flex:0 0 23px;stroke-width:2}
 .inline-editor-bar #visualSettingsBtn span{display:inline-block}
 :root{--user-font-step:0px;--user-text-color:var(--ink)}
 .slide:not(.dark){color:var(--user-text-color)}
