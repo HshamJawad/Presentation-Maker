@@ -2733,12 +2733,15 @@ body.pm-sidebar-collapsed #pmSidebar{width:68px;padding:18px 9px}body.pm-sidebar
 .pm-project-row .pm-project-card{flex:1;min-width:0}
 .pm-rename-project{width:29px;height:34px;flex:0 0 29px;border:0;border-radius:8px;background:transparent;color:#738994;font-size:16px}
 .pm-rename-project:hover{background:#e8f3f7;color:#07516d}
+.pm-delete-project{width:29px;height:34px;flex:0 0 29px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#b65a5a;transition:background .15s,color .15s}
+.pm-delete-project:hover:not(:disabled){background:#fff0ef;color:#a52f2f}
+.pm-delete-project:disabled{opacity:.28;cursor:not-allowed}
 .pm-project-card{min-width:0}
 .pm-project-card .pm-project-copy{overflow:hidden}
 .pm-current-dot[hidden]{display:none!important}
 body.pm-sidebar-collapsed .pm-projects-heading{justify-content:center}
 body.pm-sidebar-collapsed .pm-add-project{width:36px;height:32px;margin:auto}
-body.pm-sidebar-collapsed .pm-rename-project{display:none}
+body.pm-sidebar-collapsed .pm-rename-project,body.pm-sidebar-collapsed .pm-delete-project{display:none}
 body.pm-sidebar-collapsed .pm-project-list{overflow:visible}
 .pm-project-dialog{position:fixed;z-index:2147483647;inset:0;display:grid;place-items:center;padding:18px;background:rgba(0,25,38,.58);backdrop-filter:blur(4px);direction:rtl;isolation:isolate}
 .pm-project-dialog[hidden]{display:none!important}
@@ -2865,7 +2868,7 @@ body.immersive-presentation #stage{
   position:absolute!important;
   inset:0!important;
   right:0!important;
-  bottom:76px!important;
+  bottom:60px!important;
   left:0!important;
   width:100%!important;
   height:auto!important;
@@ -2875,7 +2878,10 @@ body.immersive-presentation #stage{
   background:#002536!important;
 }
 body.immersive-presentation .slide{
+  width:calc(100% - 30px)!important;
+  height:calc(100dvh - 88px)!important;
   max-width:100%!important;
+  max-height:none!important;
 }
 body.immersive-presentation .slide.active{
   margin-inline:auto!important;
@@ -3016,19 +3022,19 @@ body.immersive-presentation #app>footer{
   bottom:0!important;
   z-index:50!important;
   width:100%!important;
-  height:76px!important;
-  padding:0 22px!important;
-  gap:14px!important;
+  height:60px!important;
+  padding:0 18px!important;
+  gap:10px!important;
   background:rgba(0,30,44,.96)!important;
   border-top:1px solid #ffffff30!important;
   backdrop-filter:blur(12px);
 }
 body.immersive-presentation #app>footer .nav{
   display:flex!important;
-  flex:0 0 48px!important;
-  width:48px!important;
-  min-width:48px!important;
-  height:48px!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:40px!important;
   align-items:center!important;
   justify-content:center!important;
 }
@@ -3039,17 +3045,18 @@ body.immersive-presentation #pmSidebar,
 body.immersive-presentation #pmSidebarOverlay,
 
 @media(max-width:760px){
- body.immersive-presentation #stage{bottom:66px!important}
+ body.immersive-presentation #stage{bottom:54px!important}
+ body.immersive-presentation .slide{width:calc(100% - 16px)!important;height:calc(100dvh - 76px)!important}
  body.immersive-presentation #app>footer{
-  height:66px!important;
-  padding:0 10px!important;
-  gap:8px!important;
+  height:54px!important;
+  padding:0 8px!important;
+  gap:6px!important;
  }
  body.immersive-presentation #app>footer .nav{
-  flex-basis:40px!important;
-  width:40px!important;
-  min-width:40px!important;
-  height:40px!important;
+  flex-basis:36px!important;
+  width:36px!important;
+  min-width:36px!important;
+  height:36px!important;
  }
  body.immersive-presentation #app>footer #counter{min-width:62px!important;font-size:11px!important}
 }
