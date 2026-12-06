@@ -80,6 +80,37 @@ test("project manager migrates the current presentation and isolates project sna
   assert.equal(manager.getProjects().find((p) => p.id === created.id).name, "عرض تدريبي");
 });
 
+test("project manager safely deletes projects and restores another active project", async () => {
+  const memory = new Map();
+  const state = { value: "initial project" };
+  const window = {
+    localStorage: {
+      getItem: (key) => memory.has(key) ? memory.get(key) : null,
+      setItem: (key, value) => memory.set(key, String(value))
+    },
+    dispatchEvent: () => true,
+    CustomEvent: class CustomEvent { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
+    PresentationProjectAdapter: {
+      capture: () => ({ backup: JSON.stringify({ value: state.value }) }),
+      createBlankSnapshot: () => ({ backup: JSON.stringify({ value: "blank" }) }),
+      restore: (snapshot) => { state.value = JSON.parse(snapshot.backup).value; },
+      slideCount: () => 1
+    }
+  };
+  const context = vm.createContext({ window, console, Date, Math, JSON });
+  vm.runInContext(await read("js/projects.js"), context, { filename: "projects.js" });
+  const manager = window.PresentationProjects;
+  const original = manager.getProjects()[0];
+  const second = manager.createProject("مشروع ثانٍ");
+  assert.equal(state.value, "blank");
+  assert.equal(manager.deleteProject(second.id), true);
+  assert.equal(manager.getActiveProjectId(), original.id);
+  assert.equal(state.value, "initial project");
+  assert.equal(manager.getProjects().length, 1);
+  assert.throws(() => manager.deleteProject(original.id), /المشروع الوحيد/);
+  assert.equal(manager.getProjects().length, 1);
+});
+
 test("project manager restores the previously active project on startup", async () => {
   const saved = {
     version: 1,
@@ -211,6 +242,17 @@ test("legacy app retains SIYBContent and delegates calculation to the extracted 
   assert.doesNotMatch(app, /function calculate\(\)\{let a=/);
 });
 
+
+test("project sidebar exposes guarded delete controls and immersive view uses a taller slide with compact navigation", async () => {
+  const sidebar = await read("js/sidebar.js");
+  const css = await read("src/styles/main.css");
+  assert.match(sidebar, /pm-delete-project/);
+  assert.match(sidebar, /window\.confirm/);
+  assert.match(sidebar, /projects\.deleteProject\(project\.id\)/);
+  assert.match(css, /body\.immersive-presentation \.slide\{[\s\S]*?height:calc\(100dvh - 88px\)!important/);
+  assert.match(css, /body\.immersive-presentation #app>footer\{[\s\S]*?height:60px!important/);
+  assert.match(css, /body\.immersive-presentation #stage\{bottom:54px!important\}/);
+});
 
 test("responsive layout covers tablet, mobile safe areas, and compact phones", async () => {
   const css = await read("src/styles/main.css");
