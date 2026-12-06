@@ -86,8 +86,27 @@
   target.name=clean;target.updatedAt=now();safeWrite();emit();
   return true;
  }
+ function deleteProject(id){
+  const index=store.projects.findIndex(p=>p.id===id);
+  if(index<0)return false;
+  if(store.projects.length<=1)throw new Error("لا يمكن حذف المشروع الوحيد. أنشئ مشروعاً آخر أولاً.");
+  const target=store.projects[index];
+  if(target.id===store.activeProjectId){
+   const next=store.projects[index+1]||store.projects[index-1];
+   restoring=true;
+   try{adapter.restore(next.snapshot);}
+   finally{restoring=false;}
+   store.projects.splice(index,1);
+   store.activeProjectId=next.id;
+   safeWrite();emit();
+   return true;
+  }
+  store.projects.splice(index,1);
+  safeWrite();emit();
+  return true;
+ }
  const api=Object.freeze({
-  getProjects,createProject,switchProject,renameProject,syncActiveSnapshot,
+  getProjects,createProject,switchProject,renameProject,deleteProject,syncActiveSnapshot,
   isRestoring:()=>restoring,
   getActiveProjectId:()=>store.activeProjectId,
   storageKey:KEY
