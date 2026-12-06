@@ -50,7 +50,17 @@
    button.addEventListener("click",()=>{if(!project.active){try{projects.switchProject(project.id);}catch(error){toast(error.message||"تعذر فتح المشروع.",true);}}closeMobile();});
    const rename=document.createElement("button");rename.type="button";rename.className="pm-rename-project";rename.textContent="✎";rename.title="تعديل اسم "+project.name;rename.setAttribute("aria-label",rename.title);
    rename.addEventListener("click",()=>openDialog("rename",project.id,project.name));
-   row.append(button,rename);list.appendChild(row);
+   const remove=document.createElement("button");remove.type="button";remove.className="pm-delete-project";remove.title="حذف مشروع "+project.name;remove.setAttribute("aria-label",remove.title);
+   remove.disabled=projects.getProjects().length<=1;
+   remove.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+   remove.addEventListener("click",()=>{
+    if(remove.disabled)return;
+    const confirmed=window.confirm('هل أنت متأكد من حذف المشروع "'+project.name.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"? لا يمكن التراجع عن هذا الإجراء.');
+    if(!confirmed)return;
+    try{projects.deleteProject(project.id);renderProjects();}
+    catch(error){toast(error.message||"تعذر حذف المشروع.",true);}
+   });
+   row.append(button,rename,remove);list.appendChild(row);
   });
  }
  const KEY="presentation-maker-sidebar-collapsed-v1";
