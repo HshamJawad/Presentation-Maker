@@ -53,6 +53,44 @@ test("PPTX exporter is loaded after the local PptxGenJS vendor bundle", async ()
   assert.match(await read("vendor/LICENSE.txt"), /MIT License/);
 });
 
+test("bundled PptxGenJS creates a valid editable PowerPoint archive", async () => {
+  const vendor = await read("vendor/pptxgen.bundle.js");
+  const sandbox = vm.createContext({
+    console,
+    setTimeout,
+    clearTimeout,
+    Blob,
+    TextEncoder,
+    TextDecoder
+  });
+  sandbox.window = sandbox;
+  sandbox.self = sandbox;
+  vm.runInContext(vendor, sandbox, { filename: "pptxgen.bundle.js", timeout: 15000 });
+
+  assert.equal(typeof sandbox.PptxGenJS, "function");
+  const pptx = new sandbox.PptxGenJS();
+  pptx.layout = "LAYOUT_WIDE";
+  const slide = pptx.addSlide();
+  slide.addText("اختبار تصدير PowerPoint", {
+    x: 1, y: 1, w: 5, h: 1, rtlMode: true, fontFace: "Arial"
+  });
+  slide.addShape("rect", {
+    x: 1, y: 2, w: 3, h: 1,
+    fill: { color: "32ADDB" },
+    line: { color: "32ADDB" }
+  });
+
+  const archive = await pptx.write({ outputType: "arraybuffer" });
+  assert.ok(archive.byteLength > 10000, "PPTX archive should contain slide and theme data");
+  const zip = await sandbox.JSZip.loadAsync(archive);
+  const files = Object.keys(zip.files);
+  assert.ok(files.includes("[Content_Types].xml"));
+  assert.ok(files.includes("ppt/presentation.xml"));
+  assert.ok(files.includes("ppt/slides/slide1.xml"));
+  const slideXml = await zip.file("ppt/slides/slide1.xml").async("string");
+  assert.match(slideXml, /اختبار تصدير PowerPoint/);
+});
+
 test("sidebar runtime script is valid JavaScript and loads after app.js", async () => {
   const html = await read("index.html");
   const appIndex = html.indexOf('./js/app.js');
