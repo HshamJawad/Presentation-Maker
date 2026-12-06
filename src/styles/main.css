@@ -3179,3 +3179,9 @@ body:not(.inline-editing) .user-flowchart::-webkit-scrollbar-thumb{background:#2
 /* Keep slide element toolbars behind the project dialog while it is open. */
 body.pm-project-dialog-open #siybFloatingToolbarLayer{visibility:hidden!important;pointer-events:none!important}
 body.pm-project-dialog-open #pmProjectDialog{visibility:visible!important;pointer-events:auto!important}
+
+
+/* PPTX export action */
+#pptxExportBtn{background:#0b657b;border-color:#32addb;color:#fff}
+#pptxExportBtn:hover{background:#0a5266}
+#pptxExportBtn:disabled{opacity:.65;cursor:wait}
