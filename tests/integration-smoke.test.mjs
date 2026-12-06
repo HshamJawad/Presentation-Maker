@@ -13,13 +13,13 @@ const scriptOrder = [
   "slide-identity.js", "slide-collection.js", "slide-renderer.js",
   "navigation.js", "toc.js", "editor-zoom.js", "edit-mode.js",
   "floating-tools.js", "flowchart-model.js", "flowchart-svg.js",
-  "flowchart-editor.js", "transfer-backup.js", "calculation-engine.js", "app.js", "projects.js", "sidebar.js"
+  "flowchart-editor.js", "transfer-backup.js", "calculation-engine.js", "app.js", "projects.js", "sidebar.js", "pptx-export.js"
 ];
 
 async function runtime() {
   const window = {};
   const context = vm.createContext({ window, console });
-  for (const file of scriptOrder.filter((name) => name !== "app.js" && name !== "projects.js" && name !== "sidebar.js")) {
+  for (const file of scriptOrder.filter((name) => !["app.js", "projects.js", "sidebar.js", "pptx-export.js"].includes(name))) {
     vm.runInContext(await read(`js/${file}`), context, { filename: file });
   }
   return window;
@@ -34,6 +34,22 @@ test("classic runtime dependencies are ordered before app.js", async () => {
 
 test("source and public runtime mirrors are byte-identical", async () => {
   for (const file of scriptOrder) assert.equal(await read(`js/${file}`), await read(`public/js/${file}`), file);
+});
+
+
+test("PPTX exporter is loaded after the local PptxGenJS vendor bundle", async () => {
+  const html = await read("index.html");
+  const vendorIndex = html.indexOf('./vendor/pptxgen.bundle.js');
+  const exporterIndex = html.indexOf('./js/pptx-export.js');
+  assert.ok(vendorIndex !== -1 && exporterIndex > vendorIndex, "vendor must load before the exporter");
+  assert.match(html, /id="pptxExportBtn"/);
+  const exporter = await read("js/pptx-export.js");
+  assert.doesNotThrow(() => new vm.Script(exporter));
+  assert.equal(exporter, await read("public/js/pptx-export.js"));
+  const vendor = await read("vendor/pptxgen.bundle.js");
+  assert.match(vendor, /PptxGenJS 3\.12\.0/);
+  assert.match(vendor, /PptxGenJS=function/);
+  assert.match(await read("vendor/LICENSE.txt"), /MIT License/);
 });
 
 test("sidebar runtime script is valid JavaScript and loads after app.js", async () => {
