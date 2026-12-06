@@ -324,7 +324,7 @@ test("single start-presentation action enters fullscreen and restores the previo
   assert.match(app, /setInlineMode\(presentationWasInlineEditing\)/);
   assert.match(css, /body\.immersive-presentation #app>header/);
   assert.match(css, /body\.immersive-presentation #pmSidebar/);
-  assert.match(css, /body\.immersive-presentation #stage\{[\s\S]*?bottom:76px!important/);
+  assert.match(css, /body\.immersive-presentation #stage\{[\s\S]*?bottom:60px!important/);
   assert.match(css, /body\.immersive-presentation #app>footer\{[\s\S]*?display:flex!important/);
   assert.match(css, /body\.immersive-presentation #pmSidebarOverlay/);
 });
