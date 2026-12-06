@@ -40,7 +40,7 @@ jobs:
       # Keep the classic-script runtime available in the Pages artifact.
       # This explicit copy also guards against public asset handling changes.
       - name: Ensure runtime scripts are present
-        run: mkdir -p dist/js && cp -R public/js/. dist/js/
+        run: mkdir -p dist/js dist/vendor && cp -R public/js/. dist/js/ && cp -R vendor/. dist/vendor/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
