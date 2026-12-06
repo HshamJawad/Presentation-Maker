@@ -45,6 +45,7 @@ test("PPTX exporter is loaded after the local PptxGenJS vendor bundle", async ()
   assert.match(html, /id="pptxExportBtn"/);
   const exporter = await read("js/pptx-export.js");
   assert.doesNotThrow(() => new vm.Script(exporter));
+  assert.match(exporter, /visibility:visible;opacity:0/);
   assert.equal(exporter, await read("public/js/pptx-export.js"));
   const vendor = await read("vendor/pptxgen.bundle.js");
   assert.match(vendor, /PptxGenJS 3\.12\.0/);

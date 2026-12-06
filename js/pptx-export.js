@@ -64,6 +64,8 @@
    if(styles.length)node.setAttribute("style",(node.getAttribute("style")||"")+";"+styles.join(";"));
   });
   if(!clone.getAttribute("xmlns"))clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+  if(!clone.getAttribute("width"))clone.setAttribute("width",Math.max(1,svg.getBoundingClientRect().width)+"px");
+  if(!clone.getAttribute("height"))clone.setAttribute("height",Math.max(1,svg.getBoundingClientRect().height)+"px");
   const source=new XMLSerializer().serializeToString(clone);
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(source);
  }
@@ -94,7 +96,7 @@
   const color=cssColor(style.color);
   const paddingLeft=parseFloat(style.paddingLeft)||0,paddingRight=parseFloat(style.paddingRight)||0;
   const paddingTop=parseFloat(style.paddingTop)||0,paddingBottom=parseFloat(style.paddingBottom)||0;
-  const margin=[Math.max(0,paddingTop/PX_PER_IN),Math.max(0,paddingRight/PX_PER_IN),Math.max(0,paddingBottom/PX_PER_IN),Math.max(0,paddingLeft/PX_PER_IN)];
+  const margin=[Math.max(0,paddingTop*.75),Math.max(0,paddingRight*.75),Math.max(0,paddingBottom*.75),Math.max(0,paddingLeft*.75)];
   slide.addText(text,{
    x:rect.x*scaleX,y:rect.y*scaleY,w:Math.max(.04,rect.w*scaleX),h:Math.max(.04,rect.h*scaleY),
    fontFace:"Arial",fontSize:Math.max(7,Math.min(72,px*.75)),color:color?color.color:"173442",
@@ -172,7 +174,7 @@
   pptx.theme={headFontFace:"Arial",bodyFontFace:"Arial",lang:"ar-IQ"};
   const host=doc.createElement("div");
   host.setAttribute("aria-hidden","true");
-  host.style.cssText="position:fixed;left:-30000px;top:0;width:"+sourceW+"px;height:"+sourceH+"px;overflow:hidden;visibility:hidden;pointer-events:none;z-index:-1;";
+  host.style.cssText="position:fixed;left:-30000px;top:0;width:"+sourceW+"px;height:"+sourceH+"px;overflow:hidden;visibility:visible;opacity:0;pointer-events:none;z-index:-1;";
   const resetStyle=doc.createElement("style");
   resetStyle.textContent=".pptx-export-render-host .slide *{animation:none!important;transition:none!important;caret-color:transparent!important}.pptx-export-render-host .slide{box-shadow:none!important}";
   host.className="pptx-export-render-host";host.appendChild(resetStyle);doc.body.appendChild(host);
